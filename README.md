@@ -130,13 +130,12 @@ Other HUD mods, and these mods on other loaders or versions, have not been teste
 | Minecraft | Loaders | Cloth Config | Source folder |
 |---|---|---|---|
 | 26.1, 26.2, 26.3 | Fabric, NeoForge | optional | `26.x` |
-| 1.21.11 | Fabric, NeoForge, Forge | required | `1.21` |
-| 1.21, 1.21.1 | Fabric, NeoForge, Forge | required | `1.21` |
+| 1.21.11 | Fabric, NeoForge | required | `1.21` |
+| 1.21, 1.21.1 | Fabric, NeoForge | required | `1.21` |
 | 1.20, 1.20.1 | Fabric, Forge (also runs on NeoForge 47.1) | optional | `1.20` |
 
-On Forge 1.21.11 the Cloth dependency is the unofficial **Cloth Config API Forge** port, because the
-official build stops shipping a Forge module after 1.21.3. Same mod id, same version number. On
-Forge 1.21.1 and 1.20.1 it is the official Cloth Config Forge build.
+Forge on 1.21.1 and 1.21.11 gets no further updates: its last release is 3.0.0, which stays
+available. Forge 1.20.1 is still supported, with the official Cloth Config Forge build.
 
 ## Building
 
