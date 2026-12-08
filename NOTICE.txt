@@ -28,5 +28,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ------------------------------------------------------------------------------
 
-All other files in this mod are Copyright (c) 2026 chillpavz and are licensed
-under the PolyForm Shield License 1.0.0, as stated in LICENSE.
+All other files in this mod are Copyright (c) 2026 chillpavz. All rights
+reserved, as stated in LICENSE.

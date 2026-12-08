@@ -155,4 +155,4 @@ version number. Jars land in each loader's `build/libs`.
 
 ## Licence
 
-PolyForm Shield 1.0.0. See `LICENSE`, and `NOTICE.txt` for third party material.
+All Rights Reserved. See `LICENSE`, and `NOTICE.txt` for third party material. Releases before 4.0.0 stay under the PolyForm Shield License 1.0.0.
