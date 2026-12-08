@@ -1,5 +1,7 @@
 package com.chillpavz.dynamicnutrition.config;
 
+import java.util.List;
+
 /**
  * The mod's tunables, as plain fields.
  *
@@ -151,6 +153,66 @@ public final class NutritionConfig {
      * Bumped every time the config is applied, so the server resends the effect settings to every
      * player (the client needs them for the bar tooltips and the Blindness fog).
      */
+    // Extra attributes per effect, one ExtraAttributes line each, scaled by that effect's strength.
+    // The defaults reach mods only when they are installed: an absent attribute is skipped quietly.
+    // Ranged damage and draw speed are each ONE shared total (@ranged, @draw) split between the mods
+    // present, so a pack with three archery libraries gives the same bonus as a pack with one. Every
+    // class gets its bonus from the same nutrient: damage on protein, speed on minerals. Amounts are
+    // at 100% strength and checked in nutritiondata/check_attribute_balance.py.
+    public static final List<String> DEFAULT_STRENGTH_EXTRA = List.of(
+            "ranged_weapon:damage 0.2 multiply_base @ranged",
+            "apothic_attributes:arrow_damage 0.2 multiply_base @ranged",
+            "puffish_attributes:ranged_damage 0.2 multiply_base @ranged",
+            "spell_power:generic 0.2 multiply_base",
+            "irons_spellbooks:spell_power 0.2 multiply_base",
+            "ars_nouveau:ars_nouveau.perk.spell_damage 1 add");
+    public static final List<String> DEFAULT_WEAKNESS_EXTRA = List.of(
+            "ranged_weapon:damage -0.25 multiply_base @ranged",
+            "apothic_attributes:arrow_damage -0.25 multiply_base @ranged",
+            "puffish_attributes:ranged_damage -0.25 multiply_base @ranged",
+            "spell_power:generic -0.25 multiply_base",
+            "irons_spellbooks:spell_power -0.25 multiply_base",
+            "ars_nouveau:ars_nouveau.perk.spell_damage -1.25 add");
+    public static final List<String> DEFAULT_HASTE_EXTRA = List.of(
+            "ranged_weapon:haste 10 add @draw",
+            "apothic_attributes:draw_speed 0.1 multiply_base @draw",
+            "spell_power:haste 0.1 multiply_base",
+            "irons_spellbooks:cast_time_reduction 0.1 multiply_base");
+    public static final List<String> DEFAULT_MINING_FATIGUE_EXTRA = List.of(
+            "ranged_weapon:haste -10 add @draw",
+            "apothic_attributes:draw_speed -0.1 multiply_base @draw",
+            "spell_power:haste -0.1 multiply_base",
+            "irons_spellbooks:cast_time_reduction -0.1 multiply_base");
+
+    public static List<String> speedExtra = List.of();
+    public static List<String> slownessExtra = List.of();
+    public static List<String> strengthExtra = DEFAULT_STRENGTH_EXTRA;
+    public static List<String> weaknessExtra = DEFAULT_WEAKNESS_EXTRA;
+    public static List<String> resistanceExtra = List.of();
+    public static List<String> hungerExtra = List.of();
+    public static List<String> regenerationExtra = List.of();
+    public static List<String> blindnessExtra = List.of();
+    public static List<String> hasteExtra = DEFAULT_HASTE_EXTRA;
+    public static List<String> miningFatigueExtra = DEFAULT_MINING_FATIGUE_EXTRA;
+
+    /** The extra attribute lines for an effect id; empty for an unknown id. */
+    public static List<String> effectExtras(String id) {
+        List<String> value = switch (id) {
+            case "speed" -> speedExtra;
+            case "slowness" -> slownessExtra;
+            case "strength" -> strengthExtra;
+            case "weakness" -> weaknessExtra;
+            case "resistance" -> resistanceExtra;
+            case "hunger" -> hungerExtra;
+            case "regeneration" -> regenerationExtra;
+            case "blindness" -> blindnessExtra;
+            case "haste" -> hasteExtra;
+            case "mining_fatigue" -> miningFatigueExtra;
+            default -> List.of();
+        };
+        return value == null ? List.of() : value;
+    }
+
     public static volatile int revision;
 
     /** Whether hovering a food in the food finder shows its tooltip. */
