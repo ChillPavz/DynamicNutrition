@@ -47,11 +47,13 @@ import com.chillpavz.dynamicnutrition.nutrition.NutritionValues;
  * @param entries        per item, its values and where they came from
  * @param effectsEnabled whether the server applies the nutrient effects at all
  * @param effectPercents each effect's strength by id, 0 to 100
+ * @param effectExtras   each effect's extra attribute lines by id, as the server's config has them
  */
 public record NutritionSyncPayload(List<String> nutrientNames,
                                    Map<Item, NutritionSyncPayload.Entry> entries,
                                    boolean effectsEnabled,
-                                   Map<String, Integer> effectPercents)
+                                   Map<String, Integer> effectPercents,
+                                   Map<String, List<String>> effectExtras)
         implements CustomPacketPayload {
 
     /**
@@ -99,6 +101,10 @@ public record NutritionSyncPayload(List<String> nutrientNames,
                     Entry::new);
 
     private static final int MAX_EFFECTS = 64;
+    private static final int MAX_EXTRA_LINES = 64;
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> EXTRA_LINES =
+            ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.STRING_UTF8, MAX_EXTRA_LINES);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, NutritionSyncPayload> STREAM_CODEC =
             StreamCodec.composite(
@@ -109,6 +115,8 @@ public record NutritionSyncPayload(List<String> nutrientNames,
                     ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT,
                             MAX_EFFECTS),
                     NutritionSyncPayload::effectPercents,
+                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, EXTRA_LINES, MAX_EFFECTS),
+                    NutritionSyncPayload::effectExtras,
                     NutritionSyncPayload::new);
 
     @Override
@@ -143,7 +151,12 @@ public record NutritionSyncPayload(List<String> nutrientNames,
         for (NutrientEffects.Spec spec : NutrientEffects.ALL) {
             percents.put(spec.id(), NutritionConfig.effectPercent(spec.id()));
         }
-        return new NutritionSyncPayload(names, out, NutritionConfig.effectsEnabled, percents);
+        Map<String, List<String>> extras = new HashMap<>();
+        for (NutrientEffects.Spec spec : NutrientEffects.ALL) {
+            List<String> lines = NutritionConfig.effectExtras(spec.id());
+            extras.put(spec.id(), List.copyOf(lines.subList(0, Math.min(lines.size(), MAX_EXTRA_LINES))));
+        }
+        return new NutritionSyncPayload(names, out, NutritionConfig.effectsEnabled, percents, extras);
     }
 
     // ---------------------------------------------------------------- reading

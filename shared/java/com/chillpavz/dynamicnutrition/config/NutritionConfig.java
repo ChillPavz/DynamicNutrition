@@ -1,5 +1,6 @@
 package com.chillpavz.dynamicnutrition.config;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -149,10 +150,6 @@ public final class NutritionConfig {
         return Math.max(0, Math.min(100, value));
     }
 
-    /**
-     * Bumped every time the config is applied, so the server resends the effect settings to every
-     * player (the client needs them for the bar tooltips and the Blindness fog).
-     */
     // Extra attributes per effect, one ExtraAttributes line each, scaled by that effect's strength.
     // The defaults reach mods only when they are installed: an absent attribute is skipped quietly.
     // Ranged damage and draw speed are each ONE shared total (@ranged, @draw) split between the mods
@@ -215,7 +212,25 @@ public final class NutritionConfig {
         return value == null ? List.of() : value;
     }
 
+    /**
+     * Bumped every time the config is applied, so the server resends the effect settings to every
+     * player (the client needs them for the bar tooltips and the Blindness fog).
+     */
     public static volatile int revision;
+
+    /** A config file's list as an immutable copy, nulls dropped: a hand-edited file may hold either. */
+    public static List<String> extraLines(List<String> lines) {
+        if (lines == null) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            if (line != null) {
+                out.add(line);
+            }
+        }
+        return List.copyOf(out);
+    }
 
     /** Whether hovering a food in the food finder shows its tooltip. */
     public static boolean finderTooltipsEnabled = true;

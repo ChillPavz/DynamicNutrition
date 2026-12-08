@@ -83,7 +83,7 @@ public final class EffectDisplay {
             }
             PlayerNutrition nutrition = Services.STORAGE.get(client.player);
             return NutrientEffects.describe(instance.getEffect(), nutrition::heldStatus,
-                    SyncedEffectSettings::fraction);
+                    SyncedEffectSettings::fraction, client.player, SyncedEffectSettings::extraLines);
         } catch (Throwable t) {
             return List.of();
         }

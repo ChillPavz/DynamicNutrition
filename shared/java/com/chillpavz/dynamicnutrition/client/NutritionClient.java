@@ -22,7 +22,8 @@ public final class NutritionClient {
         DynamicNutrition.table().acceptSynced(payload.unpackValues(), payload.unpackOrigins());
         FoodTooltip.invalidate();
         AppleSkinCompat.register();
-        SyncedEffectSettings.accept(payload.effectsEnabled(), payload.effectPercents());
+        SyncedEffectSettings.accept(payload.effectsEnabled(), payload.effectPercents(),
+                payload.effectExtras());
         Constants.LOG.debug("Client table now holds {} foods", payload.entries().size());
     }
 }

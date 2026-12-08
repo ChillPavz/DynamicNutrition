@@ -119,6 +119,16 @@ public final class ClothCompat {
         NutritionConfig.blindnessPercent = data.blindnessPercent;
         NutritionConfig.hastePercent = data.hastePercent;
         NutritionConfig.miningFatiguePercent = data.miningFatiguePercent;
+        NutritionConfig.speedExtra = NutritionConfig.extraLines(data.speedExtra);
+        NutritionConfig.slownessExtra = NutritionConfig.extraLines(data.slownessExtra);
+        NutritionConfig.strengthExtra = NutritionConfig.extraLines(data.strengthExtra);
+        NutritionConfig.weaknessExtra = NutritionConfig.extraLines(data.weaknessExtra);
+        NutritionConfig.resistanceExtra = NutritionConfig.extraLines(data.resistanceExtra);
+        NutritionConfig.hungerExtra = NutritionConfig.extraLines(data.hungerExtra);
+        NutritionConfig.regenerationExtra = NutritionConfig.extraLines(data.regenerationExtra);
+        NutritionConfig.blindnessExtra = NutritionConfig.extraLines(data.blindnessExtra);
+        NutritionConfig.hasteExtra = NutritionConfig.extraLines(data.hasteExtra);
+        NutritionConfig.miningFatigueExtra = NutritionConfig.extraLines(data.miningFatigueExtra);
         NutritionConfig.announceStatusChanges = data.announceStatusChanges;
         NutritionConfig.mealPreviewEnabled = data.mealPreviewEnabled;
         NutritionConfig.finderTooltipsEnabled = data.finderTooltipsEnabled;

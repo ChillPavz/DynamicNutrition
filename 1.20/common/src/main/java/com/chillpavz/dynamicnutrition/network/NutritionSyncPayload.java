@@ -44,11 +44,13 @@ import com.chillpavz.dynamicnutrition.nutrition.NutritionValues;
  * @param entries        per item, its values and where they came from
  * @param effectsEnabled whether the server applies the nutrient effects at all
  * @param effectPercents each effect's strength by id, 0 to 100
+ * @param effectExtras   each effect's extra attribute lines by id, as the server's config has them
  */
 public record NutritionSyncPayload(List<String> nutrientNames,
                                    Map<Item, NutritionSyncPayload.Entry> entries,
                                    boolean effectsEnabled,
-                                   Map<String, Integer> effectPercents)
+                                   Map<String, Integer> effectPercents,
+                                   Map<String, List<String>> effectExtras)
 {
 
     /**
@@ -70,6 +72,7 @@ public record NutritionSyncPayload(List<String> nutrientNames,
     private static final int MAX_NUTRIENTS = 256;
     private static final int MAX_FOODS = 65536;
     private static final int MAX_EFFECTS = 64;
+    private static final int MAX_EXTRA_LINES = 64;
 
     /**
      * Written by hand on this band: {@code StreamCodec} arrived at 1.20.5. The same fields in the
@@ -99,6 +102,14 @@ public record NutritionSyncPayload(List<String> nutrientNames,
         for (Map.Entry<String, Integer> entry : effectPercents.entrySet()) {
             buf.writeUtf(entry.getKey());
             buf.writeVarInt(entry.getValue());
+        }
+        buf.writeVarInt(effectExtras.size());
+        for (Map.Entry<String, List<String>> entry : effectExtras.entrySet()) {
+            buf.writeUtf(entry.getKey());
+            buf.writeVarInt(entry.getValue().size());
+            for (String line : entry.getValue()) {
+                buf.writeUtf(line);
+            }
         }
     }
 
@@ -133,7 +144,18 @@ public record NutritionSyncPayload(List<String> nutrientNames,
         for (int i = 0; i < effectCount; i++) {
             percents.put(buf.readUtf(), buf.readVarInt());
         }
-        return new NutritionSyncPayload(names, entries, enabled, percents);
+        int extraCount = capped(buf.readVarInt(), MAX_EFFECTS);
+        Map<String, List<String>> extras = new HashMap<>();
+        for (int i = 0; i < extraCount; i++) {
+            String id = buf.readUtf();
+            int lineCount = capped(buf.readVarInt(), MAX_EXTRA_LINES);
+            List<String> lines = new ArrayList<>(lineCount);
+            for (int j = 0; j < lineCount; j++) {
+                lines.add(buf.readUtf());
+            }
+            extras.put(id, lines);
+        }
+        return new NutritionSyncPayload(names, entries, enabled, percents, extras);
     }
 
     private static int capped(int size, int max) {
@@ -168,7 +190,12 @@ public record NutritionSyncPayload(List<String> nutrientNames,
         for (NutrientEffects.Spec spec : NutrientEffects.ALL) {
             percents.put(spec.id(), NutritionConfig.effectPercent(spec.id()));
         }
-        return new NutritionSyncPayload(names, out, NutritionConfig.effectsEnabled, percents);
+        Map<String, List<String>> extras = new HashMap<>();
+        for (NutrientEffects.Spec spec : NutrientEffects.ALL) {
+            List<String> lines = NutritionConfig.effectExtras(spec.id());
+            extras.put(spec.id(), List.copyOf(lines.subList(0, Math.min(lines.size(), MAX_EXTRA_LINES))));
+        }
+        return new NutritionSyncPayload(names, out, NutritionConfig.effectsEnabled, percents, extras);
     }
 
     // ---------------------------------------------------------------- reading

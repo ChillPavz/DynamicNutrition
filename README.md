@@ -82,6 +82,24 @@ effects, where each of the ten effects has its own strength, from 0 to turn it o
 the inventory, or both. Hidden, they still work. Where Cloth is optional, the mod runs on its
 defaults without it and there is no settings screen.
 
+### Extra attributes per effect
+
+Each effect also has a list of extra attributes, vanilla or from other mods, under its strength
+slider. One per line: `<attribute id> <amount at 100%> <add|multiply_base|multiply_total>`, for
+example `ranged_weapon:haste 10 add`. The effect's strength scales every line, so 0 still turns the
+whole effect off, and an attribute no installed mod registers is skipped. A line can end in a group,
+such as `@ranged`: lines of one group share a single total between the mods that are installed, so
+a pack with three archery mods gives the same bonus as a pack with one. Lines without a group add up
+in full. On a server, the server's list applies, and hovering Well Nourished or Malnourished shows
+each extra attribute with its amount.
+
+By default, ranged damage, spell power, draw speed and spell haste follow the same nutrients as
+melee: Strength and Weakness also change ranged damage (`@ranged`: Ranged Weapon API, Apothic
+Attributes, Pufferfish's Attributes) and spell power (Spell Power Attributes, Iron's Spells 'n
+Spellbooks, Ars Nouveau), and Haste and Mining Fatigue change draw speed (`@draw`: Ranged Weapon API,
+Apothic Attributes) and spell haste (Spell Power Attributes, Iron's Spells 'n Spellbooks). Tested in
+game on NeoForge 26.3 with Ranged Weapon API, Spell Power Attributes and Pufferfish's Attributes.
+
 ## Body temperature mods
 
 With one of these installed, your real body temperature decides whether you count as cold or hot

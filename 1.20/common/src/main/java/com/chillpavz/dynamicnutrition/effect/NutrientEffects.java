@@ -6,14 +6,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
 import net.minecraft.core.Holder;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -360,6 +366,21 @@ public final class NutrientEffects {
     public static List<Component> describe(Holder<MobEffect> effect,
                                            Function<Nutrient, NutrientStatus> held,
                                            ToDoubleFunction<Spec> strength) {
+        return describe(effect, held, strength, null, spec -> List.of());
+    }
+
+    /**
+     * As above, with each effect's extra attributes under it: the attribute's own name and the amount
+     * at the current strength, for the attributes the viewer has.
+     *
+     * @param viewer the player hovering, whose attributes decide which entries exist; null for none
+     * @param extras the server's extra lines per spec
+     */
+    public static List<Component> describe(Holder<MobEffect> effect,
+                                           Function<Nutrient, NutrientStatus> held,
+                                           ToDoubleFunction<Spec> strength,
+                                           LivingEntity viewer,
+                                           Function<Spec, List<String>> extras) {
         List<Component> out = new ArrayList<>();
         if (!isDisplay(effect)) {
             return out;
@@ -369,6 +390,9 @@ public final class NutrientEffects {
             Spec spec = forNutrient(nutrient, buffs);
             if (spec != null && isActive(spec, held.apply(nutrient), (float) strength.applyAsDouble(spec))) {
                 out.add(spec.displayName().withStyle(style -> style.withColor(nutrient.textColor())));
+                if (viewer != null) {
+                    out.addAll(extraLines(spec, viewer, (float) strength.applyAsDouble(spec), extras.apply(spec)));
+                }
             }
         }
         return out;
@@ -530,6 +554,7 @@ public final class NutrientEffects {
             setModifier(player, modifier, id("effect." + spec.id() + "." + i),
                     modifier.full() * fraction);
         }
+        runExtras(player, spec, fraction);
         if (fraction <= 0) {
             return;
         }
@@ -550,6 +575,12 @@ public final class NutrientEffects {
         if (attribute == null) {
             return;
         }
+        setOn(attribute, id, amount, modifier.operation());
+    }
+
+    /** {@link #setModifier} on an attribute already looked up. */
+    private static void setOn(AttributeInstance attribute, ResourceLocation id, double amount,
+                              AttributeModifier.Operation operation) {
         // Modifiers are keyed by UUID on this band; one derived from the id stays the same across
         // restarts, so a modifier left on a saved player is found and replaced rather than stacked.
         UUID uuid = UUID.nameUUIDFromBytes(id.toString().getBytes(StandardCharsets.UTF_8));
@@ -564,7 +595,7 @@ public final class NutrientEffects {
             return;
         }
         attribute.removeModifier(uuid);
-        attribute.addTransientModifier(new AttributeModifier(uuid, id.toString(), amount, modifier.operation()));
+        attribute.addTransientModifier(new AttributeModifier(uuid, id.toString(), amount, operation));
     }
 
     /**
@@ -594,6 +625,96 @@ public final class NutrientEffects {
         } catch (Throwable t) {
             return 1.0F;
         }
+    }
+
+    // ---------------------------------------------------------------- extra attributes
+
+    private static boolean extrasFailureLogged;
+    private static final DecimalFormat AMOUNT = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
+
+    /**
+     * One second of a spec's extra attributes from the config list, at this strength: each entry's
+     * share from {@link ExtraAttributes#shares}, scaled by the same fraction as the built-in modifiers,
+     * so 0 takes them all off. Slots an earlier config used are taken off too. Never throws.
+     */
+    private static void runExtras(ServerPlayer player, Spec spec, float fraction) {
+        try {
+            ExtraAttributes.Parsed parsed = ExtraAttributeLists.get(spec, id -> attribute(id) != null);
+            List<ExtraAttributes.Entry> entries = parsed.entries();
+            double[] shares = ExtraAttributes.shares(entries, id -> instance(player, id) != null, fraction);
+            for (int i = 0; i < entries.size(); i++) {
+                AttributeInstance attribute = instance(player, entries.get(i).attribute());
+                if (attribute != null) {
+                    setOn(attribute, id("effect." + spec.id() + ".x" + i), shares[i],
+                            operation(entries.get(i).op()));
+                }
+            }
+            for (ExtraAttributeLists.Slot slot : ExtraAttributeLists.stale(spec)) {
+                AttributeInstance attribute = instance(player, slot.attribute());
+                if (attribute != null) {
+                    setOn(attribute, id("effect." + spec.id() + ".x" + slot.index()), 0.0,
+                            AttributeModifier.Operation.ADDITION);
+                }
+            }
+        } catch (Throwable t) {
+            if (!extrasFailureLogged) {
+                extrasFailureLogged = true;
+                Constants.LOG.warn("Could not apply the extra attributes; the built-in effects still work: {}",
+                        t.toString());
+            }
+        }
+    }
+
+    /** The hover lines for a spec's extra attributes the viewer has, at this strength. Never throws. */
+    public static List<Component> extraLines(Spec spec, LivingEntity viewer, float fraction, List<String> lines) {
+        List<Component> out = new ArrayList<>();
+        try {
+            List<ExtraAttributes.Entry> entries = ExtraAttributes.parse(lines, !spec.above()).entries();
+            double[] shares = ExtraAttributes.shares(entries, id -> instance(viewer, id) != null, fraction);
+            Set<String> groupsShown = new HashSet<>();
+            for (int i = 0; i < entries.size(); i++) {
+                if (shares[i] == 0.0) {
+                    continue;
+                }
+                // A group is one bonus, however many of its mods are installed: shown once, at its
+                // total, under the first installed member's name.
+                String group = entries.get(i).group();
+                if (group != null && !groupsShown.add(group)) {
+                    continue;
+                }
+                double amount = group == null ? shares[i] : entries.get(i).amount() * fraction;
+                Attribute attribute = attribute(entries.get(i).attribute());
+                boolean percent = entries.get(i).op() != ExtraAttributes.Op.ADD;
+                double shown = percent ? amount * 100.0 : amount;
+                String key = "attribute.modifier." + (shown >= 0 ? "plus." : "take.") + (percent ? 1 : 0);
+                out.add(Component.literal("  ").append(Component.translatable(key, AMOUNT.format(Math.abs(shown)),
+                        Component.translatable(attribute.getDescriptionId())))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        } catch (Throwable t) {
+            // The effect's own line is the answer.
+        }
+        return out;
+    }
+
+    /** An attribute by its registry id, or null when no installed mod registers it. */
+    private static Attribute attribute(String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        return key == null ? null : BuiltInRegistries.ATTRIBUTE.get(key);
+    }
+
+    /** The entity's instance of an attribute by id; null if it is not registered or not on the entity. */
+    private static AttributeInstance instance(LivingEntity entity, String id) {
+        Attribute attribute = attribute(id);
+        return attribute == null ? null : entity.getAttribute(attribute);
+    }
+
+    private static AttributeModifier.Operation operation(ExtraAttributes.Op op) {
+        return switch (op) {
+            case ADD -> AttributeModifier.Operation.ADDITION;
+            case MULTIPLY_BASE -> AttributeModifier.Operation.MULTIPLY_BASE;
+            case MULTIPLY_TOTAL -> AttributeModifier.Operation.MULTIPLY_TOTAL;
+        };
     }
 
     // ---------------------------------------------------------------- Resistance
