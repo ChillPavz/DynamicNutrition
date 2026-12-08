@@ -17,8 +17,8 @@ import java.util.function.Predicate;
  *
  * <h2>Groups</h2>
  * Entries of one effect that end in the same {@code @group} share ONE total: when n of their attributes
- * exist in the game, each applies {@code amount / n}. So three mods that each boost the same arrow add
- * up to about the same bonus as one of them alone, however many a pack installs. Entries without a
+ * exist in the game, each applies its share of that one total (see {@link #shares}). So three mods that each boost the same arrow add
+ * up to the same bonus as one of them alone, however many a pack installs. Entries without a
  * group stack in full. Groups are per effect: Strength's {@code @ranged} and Weakness's are counted
  * separately.
  *
@@ -123,11 +123,14 @@ public final class ExtraAttributes {
     }
 
     /**
-     * The amount each entry applies at 100% strength, given which attributes exist: 0 for an absent
-     * attribute, {@code amount / n} for a member of a group with n present members, the full amount
-     * otherwise. Same order as {@code entries}.
+     * The amount each entry applies at this strength, given which attributes exist: 0 for an absent
+     * attribute, the full {@code amount * fraction} for an entry without a group, and for a member of a
+     * group with n present members its share of ONE total. Multiplying members (multiply_base,
+     * multiply_total) multiply on the same hit, so each takes the n-th root of the total and together
+     * they give exactly {@code amount * fraction}; an {@code add} member takes {@code 1/n} of it. Same
+     * order as {@code entries}.
      */
-    public static double[] shares(List<Entry> entries, Predicate<String> present) {
+    public static double[] shares(List<Entry> entries, Predicate<String> present, double fraction) {
         Map<String, Integer> counts = new HashMap<>();
         boolean[] here = new boolean[entries.size()];
         for (int i = 0; i < entries.size(); i++) {
@@ -140,13 +143,23 @@ public final class ExtraAttributes {
         double[] out = new double[entries.size()];
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
-            if (!here[i]) {
+            if (!here[i] || fraction <= 0) {
                 continue;
             }
+            double total = entry.amount() * fraction;
             int n = entry.group() == null ? 1 : counts.get(entry.group());
-            out[i] = entry.amount() / n;
+            out[i] = n == 1 ? total : share(total, n, entry.op());
         }
         return out;
+    }
+
+    /** One of n members' part of a group total. */
+    static double share(double total, int n, Op op) {
+        if (op == Op.ADD) {
+            return total / n;
+        }
+        // (1 + s)^n = 1 + total. A total at or below -100% cannot be split this way; keep it whole on one.
+        return total <= -1.0 ? total / n : Math.pow(1.0 + total, 1.0 / n) - 1.0;
     }
 
     /** {@code namespace:path} or {@code path}, in the characters an identifier allows. */

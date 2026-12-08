@@ -158,21 +158,23 @@ public final class NutritionConfig {
     // Ranged damage and draw speed are each ONE shared total (@ranged, @draw) split between the mods
     // present, so a pack with three archery libraries gives the same bonus as a pack with one. Every
     // class gets its bonus from the same nutrient: damage on protein, speed on minerals. Amounts are
-    // at 100% strength and checked in nutritiondata/check_attribute_balance.py.
+    // at 100% strength. Ranged and spell damage sit between melee's Strength bonus on a 12-damage
+    // modded weapon and on a netherite sword: under vanilla late-game melee, since they fight from
+    // range, above strong modded melee. Checked in nutritiondata/check_attribute_balance.py.
     public static final List<String> DEFAULT_STRENGTH_EXTRA = List.of(
-            "ranged_weapon:damage 0.2 multiply_base @ranged",
-            "apothic_attributes:arrow_damage 0.2 multiply_base @ranged",
-            "puffish_attributes:ranged_damage 0.2 multiply_base @ranged",
-            "spell_power:generic 0.2 multiply_base",
-            "irons_spellbooks:spell_power 0.2 multiply_base",
-            "ars_nouveau:ars_nouveau.perk.spell_damage 1 add");
+            "ranged_weapon:damage 0.3 multiply_base @ranged",
+            "apothic_attributes:arrow_damage 0.3 multiply_base @ranged",
+            "puffish_attributes:ranged_damage 0.3 multiply_base @ranged",
+            "spell_power:generic 0.3 multiply_base",
+            "irons_spellbooks:spell_power 0.3 multiply_base",
+            "ars_nouveau:ars_nouveau.perk.spell_damage 1.5 add");
     public static final List<String> DEFAULT_WEAKNESS_EXTRA = List.of(
-            "ranged_weapon:damage -0.25 multiply_base @ranged",
-            "apothic_attributes:arrow_damage -0.25 multiply_base @ranged",
-            "puffish_attributes:ranged_damage -0.25 multiply_base @ranged",
-            "spell_power:generic -0.25 multiply_base",
-            "irons_spellbooks:spell_power -0.25 multiply_base",
-            "ars_nouveau:ars_nouveau.perk.spell_damage -1.25 add");
+            "ranged_weapon:damage -0.375 multiply_base @ranged",
+            "apothic_attributes:arrow_damage -0.375 multiply_base @ranged",
+            "puffish_attributes:ranged_damage -0.375 multiply_base @ranged",
+            "spell_power:generic -0.375 multiply_base",
+            "irons_spellbooks:spell_power -0.375 multiply_base",
+            "ars_nouveau:ars_nouveau.perk.spell_damage -1.875 add");
     public static final List<String> DEFAULT_HASTE_EXTRA = List.of(
             "ranged_weapon:haste 10 add @draw",
             "apothic_attributes:draw_speed 0.1 multiply_base @draw",
