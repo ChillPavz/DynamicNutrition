@@ -1,6 +1,9 @@
 package com.chillpavz.dynamicnutrition.nutrition;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -28,8 +31,12 @@ import com.chillpavz.dynamicnutrition.Constants;
  * }
  * </pre>
  *
- * <p>Later datapacks override earlier ones per ITEM rather than per file, which is what a pack
- * author expects: adding one food should not require restating the other forty.
+ * <p>Files override each other per ITEM rather than per file, which is what a pack author expects:
+ * adding one food should not require restating the other forty. When an item is listed in more than
+ * one file, this mod's own namespace is applied first and every other namespace after it, in id
+ * order, so a pack's {@code data/mypack/nutrition/food.json} reliably beats the built-in
+ * {@code vanilla.json}. (Two files at the SAME path are already settled by pack order before this
+ * point: only the top one arrives here.)
  *
  * <p>Unknown item ids and unknown nutrient names are SKIPPED WITH A WARNING rather than failing the
  * load. A pack that mentions a food from a mod the player has not installed is the normal case, not
@@ -66,7 +73,8 @@ public class NutritionDataLoader extends SimpleJsonResourceReloadListener {
         int unknownItems = 0;
         int unknownNutrients = 0;
 
-        for (Map.Entry<ResourceLocation, Map<String, Map<String, Integer>>> file : files.entrySet()) {
+        int overridden = 0;
+        for (Map.Entry<ResourceLocation, Map<String, Map<String, Integer>>> file : applyOrder(files)) {
             for (Map.Entry<String, Map<String, Integer>> entry : file.getValue().entrySet()) {
                 ResourceLocation itemId = ResourceLocation.tryParse(entry.getKey());
                 if (itemId == null) {
@@ -95,12 +103,15 @@ public class NutritionDataLoader extends SimpleJsonResourceReloadListener {
                     values.put(nutrient, pair.getValue());
                 }
                 NutritionValues resolved = NutritionValues.of(values);
-                if (!resolved.isEmpty()) {
-                    out.put(item, resolved);
+                if (!resolved.isEmpty() && out.put(item, resolved) != null) {
+                    overridden++;
                 }
             }
         }
 
+        if (overridden > 0) {
+            Constants.LOG.info("{} nutrition entries replaced an entry from an earlier file", overridden);
+        }
         if (unknownItems > 0) {
             Constants.LOG.info("Skipped {} nutrition entries for items that are not installed",
                     unknownItems);
@@ -110,5 +121,12 @@ public class NutritionDataLoader extends SimpleJsonResourceReloadListener {
                     unknownNutrients);
         }
         table.setExplicit(out);
+    }
+
+    /** Files in {@link NutritionFileOrder} order: the last one to list an item wins (issue #5). */
+    static <V> List<Map.Entry<ResourceLocation, V>> applyOrder(Map<ResourceLocation, V> files) {
+        List<Map.Entry<ResourceLocation, V>> ordered = new ArrayList<>(files.entrySet());
+        ordered.sort(Comparator.comparing(e -> e.getKey().toString(), NutritionFileOrder.ORDER));
+        return ordered;
     }
 }
