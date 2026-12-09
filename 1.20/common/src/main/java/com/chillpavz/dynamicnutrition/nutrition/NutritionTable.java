@@ -404,27 +404,21 @@ public final class NutritionTable {
                     continue;
                 }
                 made = true;
-                float[] recipeMix = Proportions.sum();
+                List<Item> inputs = new ArrayList<>(ingredients.size());
                 for (Ingredient ingredient : ingredients) {
                     // An ingredient can accept many items; one stands for them all (firstItem).
-                    Item ingredientItem = firstItem(ingredient, own);
-                    if (ingredientItem == null || ingredientItem == item || isTool(ingredientItem)) {
-                        continue;
-                    }
-                    if (!food && tier == 2 && isEdible(ingredientItem)) {
-                        continue;
-                    }
-                    Set<Nutrient> ingredientNutrients = setOf(level, ingredientItem, depth + 1);
-                    if (!ingredientNutrients.isEmpty() && !from.contains(ingredientItem)) {
-                        from.add(ingredientItem);
-                    }
-                    found.addAll(ingredientNutrients);
-                    if (!ingredientNutrients.isEmpty()) {
-                        Proportions.add(recipeMix, shapes.getOrDefault(ingredientItem,
-                                Proportions.uniform(ingredientNutrients)), 1.0F);
-                    }
+                    inputs.add(firstItem(ingredient, own));
                 }
-                Proportions.add(tierMix, Proportions.normalised(recipeMix), 1.0F);
+                addRecipe(level, item, depth, food, tier, inputs, found, from, tierMix);
+            }
+            // Recipes a mod keeps outside the recipe manager count in their own namespace's tier,
+            // exactly like the recipes above.
+            for (StationRecipes.Made station : recipes.stationsFor(level, item)) {
+                if (tierOf(station.namespace(), own) != tier) {
+                    continue;
+                }
+                made = true;
+                addRecipe(level, item, depth, food, tier, station.inputs(), found, from, tierMix);
             }
             if (!found.isEmpty()) {
                 Proportions.add(mix, Proportions.normalised(tierMix), 1.0F);
@@ -436,6 +430,34 @@ public final class NutritionTable {
             }
         }
         return new LinkedHashSet<>();
+    }
+
+    /**
+     * One recipe's part in a tier: each ingredient's set joins {@code found}, each one that supplied
+     * something joins {@code from}, and the recipe's mix of their shapes counts once in {@code tierMix}.
+     * A null input (an ingredient no item stands for), the item itself and a tool are skipped.
+     */
+    private void addRecipe(ServerLevel level, Item item, int depth, boolean food, int tier,
+                           List<Item> inputs, Set<Nutrient> found, List<Item> from, float[] tierMix) {
+        float[] recipeMix = Proportions.sum();
+        for (Item ingredientItem : inputs) {
+            if (ingredientItem == null || ingredientItem == item || isTool(ingredientItem)) {
+                continue;
+            }
+            if (!food && tier == 2 && isEdible(ingredientItem)) {
+                continue;
+            }
+            Set<Nutrient> ingredientNutrients = setOf(level, ingredientItem, depth + 1);
+            if (!ingredientNutrients.isEmpty() && !from.contains(ingredientItem)) {
+                from.add(ingredientItem);
+            }
+            found.addAll(ingredientNutrients);
+            if (!ingredientNutrients.isEmpty()) {
+                Proportions.add(recipeMix, shapes.getOrDefault(ingredientItem,
+                        Proportions.uniform(ingredientNutrients)), 1.0F);
+            }
+        }
+        Proportions.add(tierMix, Proportions.normalised(recipeMix), 1.0F);
     }
 
     /**
@@ -554,6 +576,16 @@ public final class NutritionTable {
     /** True if a cooking recipe produces this item from something that is itself a food. */
     private boolean isCooked(ServerLevel level, Item item) {
         String own = BuiltInRegistries.ITEM.getKey(item).getNamespace();
+        // A station that cooks one food the way a smoker does (Expanded Foodsystem's grill and pan).
+        for (StationRecipes.Made station : recipes.stationsFor(level, item)) {
+            if (station.cooked()) {
+                for (Item input : station.inputs()) {
+                    if (input != null && isEdible(input)) {
+                        return true;
+                    }
+                }
+            }
+        }
         for (Recipe<?> holder : recipes.recipesFor(level, item)) {
             RecipeType<?> type = holder.getType();
             if (type != RecipeType.SMELTING && type != RecipeType.SMOKING

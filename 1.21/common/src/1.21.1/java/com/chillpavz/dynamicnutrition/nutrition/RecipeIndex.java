@@ -40,6 +40,8 @@ public final class RecipeIndex {
 
     private Map<Item, List<RecipeHolder<?>>> byOutput = null;
     private Object builtFrom = null;
+    /** Recipes kept outside the recipe manager (Expanded Foodsystem's stations), by output. */
+    private Map<Item, List<StationRecipes.Made>> stations = Map.of();
 
     /** Recipes producing this item, empty if none. Builds or rebuilds the index as needed. */
     public List<RecipeHolder<?>> recipesFor(ServerLevel level, Item item) {
@@ -49,6 +51,15 @@ public final class RecipeIndex {
         }
         List<RecipeHolder<?>> found = byOutput.get(item);
         return found != null ? found : Collections.emptyList();
+    }
+
+    /**
+     * Station recipes producing this item, empty if none. Read again with every index build, so a
+     * reload or a new world sees the same lists the recipes do.
+     */
+    public List<StationRecipes.Made> stationsFor(ServerLevel level, Item item) {
+        recipesFor(level, item);
+        return stations.getOrDefault(item, List.of());
     }
 
     private void build(RecipeManager manager, HolderLookup.Provider registries) {
@@ -97,6 +108,7 @@ public final class RecipeIndex {
 
         byOutput = index;
         builtFrom = manager;
+        stations = StationRecipes.byOutput();
         Constants.LOG.info("Built recipe output index: {} items, {} ms{}",
                 index.size(), System.currentTimeMillis() - start,
                 skipped > 0 ? ", skipped " + skipped + " recipes that threw from getResultItem()" : "");
@@ -106,6 +118,7 @@ public final class RecipeIndex {
     public void clear() {
         byOutput = null;
         builtFrom = null;
+        stations = Map.of();
     }
 
     /** Whether an index is currently built, for diagnostics and the audit. */
