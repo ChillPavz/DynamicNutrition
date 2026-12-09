@@ -49,6 +49,10 @@ foods and each drained at its own rate.
 - **The food finder** opens from the question mark on the nutrition screen, or by clicking a
   nutrient. Pick a nutrient to list the foods with the most of it, or use the star for the best
   foods for you right now. Foods that can harm you have their names in red.
+- **The food browser** opens from the crate on the food finder and lists one mod's foods at a time,
+  Minecraft first in the drop-down. Foods are sorted by a fixed score, the same for every player: the
+  sum of the five nutrients divided by 100. Foods with no values are left out unless you turn them on
+  in the Inventory tab.
 - **Holding a food** previews it: the strip fills in white up to where the meal would land, and the
   nutrition screen shows a pale extension on each bar.
 - **Food tooltips** show what that food is worth to you right now. Hold F3 and H for where the value
@@ -73,6 +77,17 @@ rest have none, and `/dynamicnutrition unassigned` lists them. Writing values by
 mod is not realistic: there are thousands of modded foods, they change between versions, and many are
 fantasy foods with no real counterpart. The automatic resolver is what covers the most, and it
 improves with every reported case of a food that gets no values or the wrong ones.
+
+Expanded Foodsystem keeps the recipes of its cooking pot, oven, frying pan, grill, blender, cutting
+board, fermentation, chilling, drying rack and mortar outside the game's recipe list. Dynamic
+Nutrition reads them directly, so those dishes, including dishes made from other dishes, get their
+values from their ingredients. Tested with Expanded Foodsystem 2.2.0 on Fabric 26.3 and 1.20.1 and on
+NeoForge 26.3, 1.21.11 and 1.21.1.
+
+To set a food's values yourself, add a JSON file to a datapack at `data/<namespace>/nutrition/`, each
+entry an item id and the nutrients it gives (`carbohydrates`, `protein`, `fat`, `vitamins`,
+`minerals`). A food listed this way uses exactly those numbers, up to 32 per nutrient. A file in any
+namespace other than `dynamicnutrition` replaces the built-in entry for the same food.
 
 ## Configuration
 
