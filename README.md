@@ -91,16 +91,18 @@ namespace other than `dynamicnutrition` replaces the built-in entry for the same
 
 ## Configuration
 
-Cloth Config gives the mod a settings screen in five tabs: the HUD strip, the inventory button and
-tooltips, the variety mechanic, hunger (drain speed, fullness, activity and ketosis), and the nutrient
-effects, where each of the ten effects has its own strength, from 0 to turn it off to 100, and you can hide Well Nourished and Malnourished from the top of the screen, from beside
-the inventory, or both. Hidden, they still work. Where Cloth is optional, the mod runs on its
+Cloth Config gives the mod a settings screen in six tabs: the HUD strip, the inventory button and
+tooltips, the variety mechanic, the nutrient effects, where each of the ten effects has its own
+strength, from 0 to turn it off to 100, and you can hide Well Nourished and Malnourished from the top
+of the screen, from beside the inventory, or both, then the effects' extra attributes, and hunger
+(drain speed, fullness, activity and ketosis). Hidden effects still work. The explanations shown when
+hovering a setting can be turned off at the top of the HUD tab. Where Cloth is optional, the mod runs on its
 defaults without it and there is no settings screen.
 
 ### Extra attributes per effect
 
-Each effect also has a list of extra attributes, vanilla or from other mods, under its strength
-slider. One per line: `<attribute id> <amount at 100%> <add|multiply_base|multiply_total>`, for
+Each effect also has a list of extra attributes, vanilla or from other mods, in the Attributes
+tab. One per line: `<attribute id> <amount at 100%> <add|multiply_base|multiply_total>`, for
 example `ranged_weapon:haste 10 add`. The effect's strength scales every line, so 0 still turns the
 whole effect off, and an attribute no installed mod registers is skipped. A line can end in a group,
 such as `@ranged`: lines of one group share a single total between the mods that are installed, so
