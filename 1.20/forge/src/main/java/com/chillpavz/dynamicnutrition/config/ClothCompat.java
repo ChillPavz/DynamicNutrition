@@ -132,6 +132,7 @@ public final class ClothCompat {
         NutritionConfig.announceStatusChanges = data.announceStatusChanges;
         NutritionConfig.mealPreviewEnabled = data.mealPreviewEnabled;
         NutritionConfig.finderTooltipsEnabled = data.finderTooltipsEnabled;
+        NutritionConfig.browserUnvaluedFoods = data.browserUnvaluedFoods;
         NutritionConfig.effectHoverEnabled = data.effectHoverEnabled;
         NutritionConfig.ketosisEnabled = data.ketosisEnabled;
         NutritionConfig.hungerDrainPercent = Math.max(10, Math.min(200, data.hungerDrainPercent));

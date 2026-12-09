@@ -31,7 +31,9 @@ final class IconButton extends Button {
 
     private static final int ARROW_H = 8;
     private static final int HELP_H = 9;
-    private static final int STAR_W = 9;
+    static final int STAR_W = 9;
+    private static final int CRATE_W = 8;
+    private static final int CRATE_H = 9;
     private static final int STAR_H = 9;
     private static final int ARROW_W = 10;
     private static final int HELP_W = 7;
@@ -41,6 +43,8 @@ final class IconButton extends Button {
             new ResourceLocation(Constants.MOD_ID, "textures/gui/help.png");
     private static final ResourceLocation STAR =
             new ResourceLocation(Constants.MOD_ID, "textures/gui/star.png");
+    private static final ResourceLocation CRATE =
+            new ResourceLocation(Constants.MOD_ID, "textures/gui/crate.png");
 
     static IconButton back(int x, int y, Button.OnPress onPress) {
         return new IconButton(x, y, ARROW_W, ARROW_H, ARROWS, Component.translatable("gui.back"), onPress);
@@ -52,6 +56,11 @@ final class IconButton extends Button {
     }
 
     /** Stays lit while {@code lit} holds, so the star also says what the list is showing. */
+    /** The food browser's crate, placed by its right edge like the star it sits beside. */
+    static IconButton crate(int right, int y, Component tip, Button.OnPress onPress) {
+        return new IconButton(right - CRATE_W, y - 1, CRATE_W, CRATE_H, CRATE, tip, onPress);
+    }
+
     static IconButton star(int right, int y, Component tip, BooleanSupplier lit, Button.OnPress onPress) {
         IconButton button = new IconButton(right - STAR_W, y - 1, STAR_W, STAR_H, STAR, tip, onPress);
         button.lit = lit;

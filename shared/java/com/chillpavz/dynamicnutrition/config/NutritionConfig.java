@@ -235,6 +235,12 @@ public final class NutritionConfig {
     /** Whether hovering a food in the food finder shows its tooltip. */
     public static boolean finderTooltipsEnabled = true;
 
+    /**
+     * Whether the food browser also lists foods with no values, greyed at the end. Off by default, so
+     * players are not invited to report every unvalued food as a bug.
+     */
+    public static boolean browserUnvaluedFoods = false;
+
     /** Whether hovering Well Nourished or Malnourished lists the effects it stands for. */
     public static boolean effectHoverEnabled = true;
 

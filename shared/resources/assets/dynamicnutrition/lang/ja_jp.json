@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "食事の内容が満腹の持続時間に与える影響の強さです。タンパク質と脂質は長持ちし、炭水化物は早く切れます。100で最大、0でオフになります。",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "食べ物検索のツールチップ",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "食べ物検索でカーソルを合わせたときにツールチップを表示します。",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "ブラウザーに値のない食べ物",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "栄養値のない食べ物を、食べ物ブラウザーの最後に灰色で表示します。",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "効果の詳細をカーソルで表示",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "インベントリ横の栄養効果にカーソルを合わせると、含まれる効果を一覧表示します。",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "ケトーシス",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "おすすめ",
   "screen.dynamicnutrition.finder.none": "該当なし",
   "screen.dynamicnutrition.finder.hint": "クリックで食べ物を探す",
-  "screen.dynamicnutrition.finder.suggest": "何を食べるべき?"
+  "screen.dynamicnutrition.finder.suggest": "何を食べるべき?",
+  "screen.dynamicnutrition.finder.browse": "Mod別の食べ物",
+  "screen.dynamicnutrition.browser.title": "食べ物ブラウザー"
 }

@@ -2,6 +2,7 @@ package com.chillpavz.dynamicnutrition.client;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -20,10 +22,12 @@ import net.minecraft.world.item.ItemStack;
 import com.chillpavz.dynamicnutrition.Constants;
 import com.chillpavz.dynamicnutrition.DynamicNutrition;
 import com.chillpavz.dynamicnutrition.config.NutritionConfig;
+import com.chillpavz.dynamicnutrition.nutrition.FoodBrowse;
 import com.chillpavz.dynamicnutrition.nutrition.FoodRanking;
 import com.chillpavz.dynamicnutrition.nutrition.MealHistory;
 import com.chillpavz.dynamicnutrition.nutrition.Nutrient;
 import com.chillpavz.dynamicnutrition.nutrition.Nutrients;
+import com.chillpavz.dynamicnutrition.nutrition.NutritionTable;
 import com.chillpavz.dynamicnutrition.nutrition.NutritionValues;
 import com.chillpavz.dynamicnutrition.platform.Services;
 import com.chillpavz.dynamicnutrition.player.PlayerNutrition;
@@ -38,6 +42,9 @@ import com.chillpavz.dynamicnutrition.player.PlayerNutrition;
  * {@code FoodFinderScreen}, which also forwards input. The list comes from the synced table, so it
  * covers what the tooltips cover, and it is rebuilt only when a filter, the table or the bars
  * change: a pack can hold thousands of foods, and this runs inside a frame.
+ *
+ * <p>The same class is the food browser ({@link #browser}): every food of one mod, picked from a
+ * drop-down, sorted by a fixed score, with the search beside the drop-down and no nutrient chips.
  */
 public final class FoodFinder {
 
@@ -55,7 +62,7 @@ public final class FoodFinder {
     }
 
     private record Row(Item item, ItemStack stack, Component name, String search, int[] values,
-                       float score, boolean harmful) {
+                       float score, boolean harmful, boolean unvalued) {
     }
 
     private static final String KEY = "screen." + Constants.MOD_ID + ".finder.";
@@ -72,6 +79,8 @@ public final class FoodFinder {
     private static final int PIP_GAP = 1;
     private static final int PIP_H = 14;
     private static final int SCROLLBAR_W = 3;
+    private static final int DROP_W = 110;
+    private static final int DROP_ENTRY_H = 12;
 
     /** Row text, centred on what is drawn: glyphs are seven pixels tall in a nine pixel line. */
     private static final int TEXT_IN_ROW = (ROW_H - 7) / 2;
@@ -84,8 +93,15 @@ public final class FoodFinder {
     private static final int HOVER = 0x30000000;
     private static final int SELECTED = 0x60FFFFFF;
     private static final int PIP_TRACK = 0x30000000;
+    private static final int TEXT_UNVALUED = 0xFF8A8A8A;
+    private static final int FIELD_BORDER = 0xFFA0A0A0;
+    private static final int FIELD = 0xFF000000;
+    private static final int FIELD_TEXT = 0xFFE0E0E0;
+    private static final int FIELD_PICKED = 0xFFFFFF55;
+    private static final int FIELD_HOVER = 0x40FFFFFF;
 
     private final Consumer<AbstractWidget> widgets;
+    private final boolean browser;
     private Nutrient nutrient;
     private String search = "";
 
@@ -100,6 +116,12 @@ public final class FoodFinder {
     private EditBox searchBox;
     private boolean dragging;
 
+    /** The browser's mod list in drop-down order, the namespace shown, and the open drop-down. */
+    private List<String> mods = List.of();
+    private String mod;
+    private boolean dropOpen;
+    private int dropScroll;
+
     private final List<Row> rows = new ArrayList<>();
     private int builtGeneration = -1;
     private int builtLevels;
@@ -110,8 +132,18 @@ public final class FoodFinder {
      * @param widgets  adds a widget to the screen
      */
     public FoodFinder(Nutrient nutrient, Consumer<AbstractWidget> widgets) {
+        this(nutrient, widgets, false);
+    }
+
+    private FoodFinder(Nutrient nutrient, Consumer<AbstractWidget> widgets, boolean browser) {
         this.nutrient = nutrient;
         this.widgets = widgets;
+        this.browser = browser;
+    }
+
+    /** The food browser: one mod's foods at a time, by fixed score. */
+    public static FoodFinder browser(Consumer<AbstractWidget> widgets) {
+        return new FoodFinder(null, widgets, true);
     }
 
     /** Called from the screen's init, and so again on every resize. */
@@ -126,9 +158,10 @@ public final class FoodFinder {
         chipsY = top + PAD + font.lineHeight + GAP;
         listY = chipsY + CHIP + GAP;
 
-        // One row: the search, taking what the nutrients leave of it, then the nutrients.
+        // One row: the search, taking what the nutrients (or the browser's drop-down) leave of it.
+        int searchEnd = browser ? dropX() : chipX(0);
         searchBox = new EditBox(font, left + PAD, chipsY + (CHIP - CONTROL_H) / 2,
-                chipX(0) - GAP - (left + PAD), CONTROL_H, Component.translatable(KEY + "search"));
+                searchEnd - GAP - (left + PAD), CONTROL_H, Component.translatable(KEY + "search"));
         searchBox.setHint(Component.translatable(KEY + "search"));
         searchBox.setValue(search);
         searchBox.setResponder(value -> {
@@ -187,6 +220,10 @@ public final class FoodFinder {
     }
 
     private void rebuildIfStale() {
+        if (browser) {
+            rebuildBrowserIfStale();
+            return;
+        }
         PlayerNutrition nutrition = nutrition();
         int generation = DynamicNutrition.table().generation();
         int levels = nutrition == null ? 0 : levelsHash(nutrition);
@@ -224,10 +261,110 @@ public final class FoodFinder {
             float multiplier = nutrition == null ? 1.0F : MealHistory.multiplier(nutrition.meals(), item);
             rows.add(new Row(item, stack, name, lower, amounts,
                     FoodRanking.score(current, targets, amounts, multiplier, PlayerNutrition.MAX),
-                    FoodHarm.isHarmful(stack)));
+                    FoodHarm.isHarmful(stack), false));
         }
         rows.sort(comparator(all));
         scroll = Math.min(scroll, maxScroll());
+    }
+
+    /**
+     * Every food of the picked mod, from the item registry, so a food the table holds no values for
+     * can still be listed when the setting asks for it. Foods are what the export counts as foods.
+     */
+    private void rebuildBrowserIfStale() {
+        int generation = DynamicNutrition.table().generation();
+        if (!stale && generation == builtGeneration) {
+            return;
+        }
+        stale = false;
+        builtGeneration = generation;
+        rows.clear();
+
+        List<Nutrient> all = List.copyOf(Nutrients.all());
+        Map<Item, NutritionValues> table = DynamicNutrition.table().snapshot();
+        Map<String, String> names = new HashMap<>();
+        List<Item> foods = new ArrayList<>();
+        List<String> namespaces = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            try {
+                if (!NutritionTable.isEdible(item)) {
+                    continue;
+                }
+                NutritionValues values = table.get(item);
+                if ((values == null || values.isEmpty()) && !NutritionConfig.browserUnvaluedFoods) {
+                    continue;
+                }
+                String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
+                names.computeIfAbsent(namespace, ModNames::of);
+                foods.add(item);
+                namespaces.add(namespace);
+            } catch (RuntimeException | LinkageError e) {
+                // One odd item must not empty the browser; FoodHarm logs the same kind of failure.
+            }
+        }
+        mods = FoodBrowse.orderMods(names);
+        if (mod == null || !mods.contains(mod)) {
+            mod = mods.isEmpty() ? null : mods.get(0);
+        }
+        for (int f = 0; f < foods.size(); f++) {
+            if (!namespaces.get(f).equals(mod)) {
+                continue;
+            }
+            Item item = foods.get(f);
+            ItemStack stack = new ItemStack(item);
+            Component name = stack.getHoverName();
+            String lower = name.getString().toLowerCase(Locale.ROOT);
+            if (!search.isEmpty() && !lower.contains(search)) {
+                continue;
+            }
+            NutritionValues values = table.get(item);
+            boolean unvalued = values == null || values.isEmpty();
+            int[] amounts = new int[all.size()];
+            for (int i = 0; i < amounts.length && !unvalued; i++) {
+                amounts[i] = values.get(all.get(i));
+            }
+            rows.add(new Row(item, stack, name, lower, amounts, unvalued ? 0.0F : FoodBrowse.score(amounts),
+                    FoodHarm.isHarmful(stack), unvalued));
+        }
+        // Valued foods by score, best first; the unvalued ones after them, by name.
+        rows.sort(Comparator.comparing(Row::unvalued).thenComparingDouble((Row r) -> -r.score())
+                .thenComparing(Row::search));
+        scroll = Math.min(scroll, maxScroll());
+        dropScroll = Math.min(dropScroll, Math.max(0, mods.size() - dropEntries()));
+    }
+
+    /** The mods in the drop-down, in order: Minecraft, then A to Z. Empty outside the browser. */
+    public List<String> mods() {
+        rebuildIfStale();
+        return mods;
+    }
+
+    /** The namespace the browser shows, or null when no food is listed at all. */
+    public String mod() {
+        rebuildIfStale();
+        return mod;
+    }
+
+    /** Shows this mod's foods, as picking it from the drop-down does. */
+    public void pickMod(String namespace) {
+        mod = namespace;
+        dropOpen = false;
+        stale = true;
+        scroll = 0;
+    }
+
+    /**
+     * What the list holds, top to bottom, one line per food: its id, then its score, or
+     * {@code unvalued}. For logs and checks; drawing does not use it.
+     */
+    public List<String> listing() {
+        rebuildIfStale();
+        List<String> out = new ArrayList<>();
+        for (Row row : rows) {
+            out.add(BuiltInRegistries.ITEM.getKey(row.item()) + " "
+                    + (row.unvalued() ? "unvalued" : FoodBrowse.format(row.score())));
+        }
+        return out;
     }
 
     private Comparator<Row> comparator(List<Nutrient> all) {
@@ -268,6 +405,9 @@ public final class FoodFinder {
     }
 
     private int rowAt(double mouseX, double mouseY) {
+        if (dropOpen && dropEntryAt(mouseX, mouseY) != -2) {
+            return -1;
+        }
         if (mouseX < left + PAD || mouseX >= scrollbarX() - GAP || mouseY < listY) {
             return -1;
         }
@@ -283,14 +423,16 @@ public final class FoodFinder {
 
         PlayerNutrition nutrition = nutrition();
         int index = 0;
-        int hoveredChip = chipAt(mouseX, mouseY);
+        int hoveredChip = browser ? -1 : chipAt(mouseX, mouseY);
         int hoveredRow = rowAt(mouseX, mouseY);
         Player player = Minecraft.getInstance().player;
         NutritionValues meal = hoveredRow >= 0 && player != null && NutritionConfig.mealPreviewEnabled
                 ? MealPreview.of(player, rows.get(hoveredRow).item()) : MealPreview.held(player);
-        for (Nutrient n : Nutrients.all()) {
-            drawChip(paint, n, index, nutrition, hoveredChip == index, meal.get(n));
-            index++;
+        if (!browser) {
+            for (Nutrient n : Nutrients.all()) {
+                drawChip(paint, n, index, nutrition, hoveredChip == index, meal.get(n));
+                index++;
+            }
         }
 
         for (int i = 0; i < visibleRows && scroll + i < rows.size(); i++) {
@@ -301,8 +443,14 @@ public final class FoodFinder {
             paint.text(none, left + (width - font.width(none)) / 2, listY + GAP, TEXT);
         }
         drawScrollbar(paint);
+        if (browser) {
+            drawDropDown(paint, font, mouseX, mouseY);
+        }
 
-        if (hoveredRow >= 0 && NutritionConfig.finderTooltipsEnabled) {
+        String fullName = browser ? cutModName(font, mouseX, mouseY) : null;
+        if (fullName != null) {
+            paint.tooltip(List.of(Component.literal(fullName)), mouseX, mouseY);
+        } else if (hoveredRow >= 0 && NutritionConfig.finderTooltipsEnabled) {
             paint.tooltip(Screen.getTooltipFromItem(Minecraft.getInstance(), rows.get(hoveredRow).stack()),
                     mouseX, mouseY);
         } else if (hoveredChip >= 0) {
@@ -350,7 +498,11 @@ public final class FoodFinder {
         }
 
         int amountW = 0;
-        if (nutrient != null) {
+        if (browser && !row.unvalued()) {
+            Component amount = Component.literal(FoodBrowse.format(row.score()));
+            amountW = font.width(amount) + GAP;
+            paint.text(amount, pipX - amountW, y + TEXT_IN_ROW, TEXT);
+        } else if (nutrient != null) {
             Component amount = Component.literal(String.valueOf(row.values()[all.indexOf(nutrient)]));
             amountW = font.width(amount) + GAP;
             paint.text(amount, pipX - amountW, y + TEXT_IN_ROW, TEXT);
@@ -358,7 +510,92 @@ public final class FoodFinder {
         int nameX = left + PAD + ICON + GAP;
         int room = pipX - amountW - GAP - nameX;
         paint.text(Component.literal(font.plainSubstrByWidth(row.name().getString(), room)), nameX,
-                y + TEXT_IN_ROW, row.harmful() ? TEXT_HARMFUL : TEXT);
+                y + TEXT_IN_ROW, row.unvalued() ? TEXT_UNVALUED : row.harmful() ? TEXT_HARMFUL : TEXT);
+    }
+
+    // ---------------------------------------------------------------- the browser's drop-down
+
+    /** The drop-down sits at the right of the header row, where the finder has its chips. */
+    private int dropX() {
+        return left + width - PAD - DROP_W;
+    }
+
+    private int dropY() {
+        return chipsY + (CHIP - CONTROL_H) / 2;
+    }
+
+    /** As many mods as fit between the drop-down and the bottom of the list. */
+    private int dropEntries() {
+        int room = listY + visibleRows * ROW_H - (dropY() + CONTROL_H);
+        return Math.max(1, Math.min(mods.size(), room / DROP_ENTRY_H));
+    }
+
+    private boolean onDropBox(double mouseX, double mouseY) {
+        return mouseX >= dropX() && mouseX < dropX() + DROP_W && mouseY >= dropY() && mouseY < dropY() + CONTROL_H;
+    }
+
+    /** The mod index under the mouse in the open list, -1 on the list but no entry, -2 off it. */
+    private int dropEntryAt(double mouseX, double mouseY) {
+        int top = dropY() + CONTROL_H;
+        if (mouseX < dropX() || mouseX >= dropX() + DROP_W || mouseY < top
+                || mouseY >= top + dropEntries() * DROP_ENTRY_H) {
+            return -2;
+        }
+        int index = dropScroll + ((int) mouseY - top) / DROP_ENTRY_H;
+        return index < mods.size() ? index : -1;
+    }
+
+    /** The full name of the mod under the mouse when the drop-down had to cut it short, else null. */
+    private String cutModName(Font font, int mouseX, int mouseY) {
+        String namespace = null;
+        int room = DROP_W - 8;
+        if (onDropBox(mouseX, mouseY)) {
+            namespace = mod;
+            room = DROP_W - 16;
+        } else if (dropOpen) {
+            int entry = dropEntryAt(mouseX, mouseY);
+            namespace = entry >= 0 ? mods.get(entry) : null;
+        }
+        if (namespace == null) {
+            return null;
+        }
+        String name = ModNames.of(namespace);
+        return font.width(name) > room ? name : null;
+    }
+
+    private void drawDropDown(Painter paint, Font font, int mouseX, int mouseY) {
+        int x = dropX();
+        int y = dropY();
+        paint.fill(x, y, x + DROP_W, y + CONTROL_H, FIELD_BORDER);
+        paint.fill(x + 1, y + 1, x + DROP_W - 1, y + CONTROL_H - 1, FIELD);
+        String shown = mod == null ? "" : ModNames.of(mod);
+        int textY = y + (CONTROL_H - 8) / 2;
+        paint.text(Component.literal(font.plainSubstrByWidth(shown, DROP_W - 16)), x + 4, textY, FIELD_TEXT);
+        // A small triangle, pointing down while closed and up while open.
+        int cx = x + DROP_W - 8;
+        int cy = y + CONTROL_H / 2;
+        for (int i = 0; i < 3; i++) {
+            int row = dropOpen ? cy + 1 - i : cy - 1 + i;
+            paint.fill(cx - 2 + i, row, cx + 3 - i, row + 1, FIELD_TEXT);
+        }
+        if (!dropOpen) {
+            return;
+        }
+        int top = y + CONTROL_H;
+        int count = dropEntries();
+        paint.fill(x, top, x + DROP_W, top + count * DROP_ENTRY_H + 1, FIELD_BORDER);
+        paint.fill(x + 1, top, x + DROP_W - 1, top + count * DROP_ENTRY_H, FIELD);
+        int hovered = dropEntryAt(mouseX, mouseY);
+        for (int i = 0; i < count && dropScroll + i < mods.size(); i++) {
+            int index = dropScroll + i;
+            int ey = top + i * DROP_ENTRY_H;
+            if (index == hovered) {
+                paint.fill(x + 1, ey, x + DROP_W - 1, ey + DROP_ENTRY_H, FIELD_HOVER);
+            }
+            String name = font.plainSubstrByWidth(ModNames.of(mods.get(index)), DROP_W - 8);
+            paint.text(Component.literal(name), x + 4, ey + (DROP_ENTRY_H - 8) / 2,
+                    mods.get(index).equals(mod) ? FIELD_PICKED : FIELD_TEXT);
+        }
     }
 
     /** A food's bar is full here, about the most one food gives of one nutrient in the vanilla table. */
@@ -398,12 +635,28 @@ public final class FoodFinder {
 
     /** A click on a nutrient chip picks that nutrient, and again clears it. */
     public boolean click(double mouseX, double mouseY) {
+        if (browser) {
+            if (dropOpen) {
+                int entry = dropEntryAt(mouseX, mouseY);
+                if (entry >= 0) {
+                    pickMod(mods.get(entry));
+                    return true;
+                }
+                // Anywhere else closes the list, and the click does nothing more.
+                dropOpen = false;
+                return true;
+            }
+            if (onDropBox(mouseX, mouseY) && !mods.isEmpty()) {
+                dropOpen = true;
+                return true;
+            }
+        }
         if (onScrollbar(mouseX, mouseY)) {
             dragging = true;
             scrollTo(mouseY);
             return true;
         }
-        int chip = chipAt(mouseX, mouseY);
+        int chip = browser ? -1 : chipAt(mouseX, mouseY);
         if (chip < 0) {
             return false;
         }
@@ -427,6 +680,10 @@ public final class FoodFinder {
     }
 
     public void scrolled(double amount) {
+        if (dropOpen) {
+            dropScroll = Math.max(0, Math.min(mods.size() - dropEntries(), dropScroll - (int) Math.signum(amount)));
+            return;
+        }
         scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(amount)));
     }
 }

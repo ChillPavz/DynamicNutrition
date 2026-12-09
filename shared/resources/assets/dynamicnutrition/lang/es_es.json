@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "Cuánto cambia la composición de una comida el tiempo que te mantiene lleno. Las proteínas y las grasas duran más, los carbohidratos menos. 100 es el efecto completo, 0 lo desactiva.",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "Descripciones del buscador",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "Muestra la descripción de una comida al pasar el cursor en el buscador de comida.",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "Comidas sin valores en el explorador",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "Muestra al final del explorador de comida, en gris, las comidas que no tienen valores nutricionales.",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "Detalles del efecto al pasar el cursor",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "Al pasar el cursor por Bien nutrido o Desnutrido junto al inventario se listan sus efectos.",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "Cetosis",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "Mejor para mí",
   "screen.dynamicnutrition.finder.none": "Sin resultados",
   "screen.dynamicnutrition.finder.hint": "Haz clic para buscar comida con esto",
-  "screen.dynamicnutrition.finder.suggest": "¿Qué debería comer?"
+  "screen.dynamicnutrition.finder.suggest": "¿Qué debería comer?",
+  "screen.dynamicnutrition.finder.browse": "Comidas por mod",
+  "screen.dynamicnutrition.browser.title": "Explorador de comida"
 }

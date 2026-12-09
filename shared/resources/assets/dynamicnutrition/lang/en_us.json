@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "How much a meal's makeup changes how long it keeps you full. Protein and fat last longer, carbs run out sooner. 100 is the full effect, 0 turns it off.",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "Food finder tooltips",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "Show a food's tooltip when you hover it in the food finder.",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "Unvalued foods in the browser",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "List foods that have no nutrition values at the end of the food browser, greyed out.",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "Effect details on hover",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "Hovering Well Nourished or Malnourished beside the inventory lists the effects it stands for.",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "Ketosis",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "Best for me",
   "screen.dynamicnutrition.finder.none": "Nothing matches",
   "screen.dynamicnutrition.finder.hint": "Click to find foods with this",
-  "screen.dynamicnutrition.finder.suggest": "What should I eat?"
+  "screen.dynamicnutrition.finder.suggest": "What should I eat?",
+  "screen.dynamicnutrition.finder.browse": "Foods by mod",
+  "screen.dynamicnutrition.browser.title": "Food browser"
 }

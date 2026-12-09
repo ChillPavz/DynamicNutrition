@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "Wie stark die Zusammensetzung einer Mahlzeit bestimmt, wie lange sie sättigt. Eiweiß und Fett halten länger vor, Kohlenhydrate kürzer. 100 ist die volle Wirkung, 0 schaltet sie aus.",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "Tooltips im Nahrungsfinder",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "Zeigt den Tooltip einer Nahrung, wenn du im Nahrungsfinder darauf zeigst.",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "Nahrung ohne Werte im Browser",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "Listet Nahrung ohne Nährwerte ausgegraut am Ende des Nahrungsbrowsers.",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "Effektdetails beim Zeigen",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "Zeigst du neben dem Inventar auf Gut genährt oder Unterernährt, werden die zugehörigen Effekte aufgelistet.",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "Ketose",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "Am besten für mich",
   "screen.dynamicnutrition.finder.none": "Keine Treffer",
   "screen.dynamicnutrition.finder.hint": "Klicken, um passende Nahrung zu finden",
-  "screen.dynamicnutrition.finder.suggest": "Was soll ich essen?"
+  "screen.dynamicnutrition.finder.suggest": "Was soll ich essen?",
+  "screen.dynamicnutrition.finder.browse": "Nahrung nach Mod",
+  "screen.dynamicnutrition.browser.title": "Nahrungsbrowser"
 }

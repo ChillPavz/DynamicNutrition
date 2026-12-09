@@ -28,12 +28,26 @@ public class FoodFinderScreen extends Screen {
 
     private final Screen parent;
     private final FoodFinder finder;
+    private final boolean browser;
 
     /** @param nutrient the bar the player came from, or null for every nutrient */
     public FoodFinderScreen(Screen parent, Nutrient nutrient) {
         super(Component.translatable("screen." + Constants.MOD_ID + ".finder.title"));
         this.parent = parent;
+        this.browser = false;
         this.finder = new FoodFinder(nutrient, this::addRenderableWidget);
+    }
+
+    private FoodFinderScreen(Screen parent) {
+        super(Component.translatable("screen." + Constants.MOD_ID + ".browser.title"));
+        this.parent = parent;
+        this.browser = true;
+        this.finder = FoodFinder.browser(this::addRenderableWidget);
+    }
+
+    /** The food browser, opened from the finder's crate; back returns to {@code parent}. */
+    public static FoodFinderScreen browser(Screen parent) {
+        return new FoodFinderScreen(parent);
     }
 
     @Override
@@ -41,6 +55,12 @@ public class FoodFinderScreen extends Screen {
         super.init();
         finder.layout(this.width, this.height, this.font);
         addRenderableWidget(IconButton.back(finder.left(), finder.top(), b -> this.onClose()));
+        if (browser) {
+            return;
+        }
+        addRenderableWidget(IconButton.crate(finder.right() - IconButton.STAR_W - 4, finder.top(),
+                Component.translatable("screen." + Constants.MOD_ID + ".finder.browse"),
+                b -> this.minecraft.setScreenAndShow(browser(this))));
         addRenderableWidget(IconButton.star(finder.right(), finder.top(),
                 Component.translatable("screen." + Constants.MOD_ID + ".finder.best"),
                 finder::showingBest, b -> finder.showBest()));

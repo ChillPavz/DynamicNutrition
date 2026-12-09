@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "식사의 구성이 포만감 지속 시간에 미치는 영향입니다. 단백질과 지방은 더 오래가고 탄수화물은 빨리 사라집니다. 100은 최대 효과, 0은 끕니다.",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "음식 찾기 툴팁",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "음식 찾기에서 커서를 올리면 음식 툴팁을 표시합니다.",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "브라우저에 값 없는 음식",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "영양 값이 없는 음식을 음식 브라우저 끝에 회색으로 표시합니다.",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "커서를 올려 효과 상세 보기",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "인벤토리 옆의 영양 효과에 커서를 올리면 포함된 효과를 표시합니다.",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "케토시스",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "나에게 최적",
   "screen.dynamicnutrition.finder.none": "결과 없음",
   "screen.dynamicnutrition.finder.hint": "클릭하여 음식 찾기",
-  "screen.dynamicnutrition.finder.suggest": "무엇을 먹을까?"
+  "screen.dynamicnutrition.finder.suggest": "무엇을 먹을까?",
+  "screen.dynamicnutrition.finder.browse": "모드별 음식",
+  "screen.dynamicnutrition.browser.title": "음식 브라우저"
 }

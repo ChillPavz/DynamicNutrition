@@ -57,6 +57,10 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("inventory")
     @ConfigEntry.Gui.Tooltip
+    public boolean browserUnvaluedFoods = false;
+
+    @ConfigEntry.Category("inventory")
+    @ConfigEntry.Gui.Tooltip
     public boolean effectHoverEnabled = true;
 
     @ConfigEntry.Category("inventory")

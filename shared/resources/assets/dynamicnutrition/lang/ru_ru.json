@@ -124,6 +124,8 @@
   "text.autoconfig.dynamicnutrition.option.satietyPercent.@Tooltip": "Насколько состав еды меняет время сытости. Белки и жиры насыщают дольше, углеводы меньше. 100 полный эффект, 0 отключает его.",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled": "Подсказки поиска еды",
   "text.autoconfig.dynamicnutrition.option.finderTooltipsEnabled.@Tooltip": "Показывает подсказку еды при наведении в поиске еды.",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods": "Еда без значений в обозревателе",
+  "text.autoconfig.dynamicnutrition.option.browserUnvaluedFoods.@Tooltip": "Показывает серым в конце обозревателя еды еду, у которой нет значений питательности.",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled": "Подробности эффекта при наведении",
   "text.autoconfig.dynamicnutrition.option.effectHoverEnabled.@Tooltip": "Наведение на эффект сытости или недоедания рядом с инвентарём показывает его составляющие.",
   "text.autoconfig.dynamicnutrition.option.ketosisEnabled": "Кетоз",
@@ -140,5 +142,7 @@
   "screen.dynamicnutrition.finder.best": "Лучшее для меня",
   "screen.dynamicnutrition.finder.none": "Ничего не найдено",
   "screen.dynamicnutrition.finder.hint": "Нажмите, чтобы найти еду",
-  "screen.dynamicnutrition.finder.suggest": "Что мне съесть?"
+  "screen.dynamicnutrition.finder.suggest": "Что мне съесть?",
+  "screen.dynamicnutrition.finder.browse": "Еда по модам",
+  "screen.dynamicnutrition.browser.title": "Обозреватель еды"
 }
