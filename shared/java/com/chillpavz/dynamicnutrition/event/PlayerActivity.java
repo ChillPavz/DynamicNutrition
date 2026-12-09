@@ -71,7 +71,9 @@ final class PlayerActivity {
         } else if (player.isSprinting()) {
             activity |= ActivityDecay.RUNNING;
         }
-        if (player.isHurt() && player.getFoodData().getFoodLevel() >= HEALS_FROM_FOOD) {
+        // Player.isHurt() spelled out: 26.4 removed it, and this is its body on every earlier band.
+        boolean hurt = player.getHealth() > 0.0F && player.getHealth() < player.getMaxHealth();
+        if (hurt && player.getFoodData().getFoodLevel() >= HEALS_FROM_FOOD) {
             activity |= ActivityDecay.HEALING;
         }
         return activity | climate(player);

@@ -13,6 +13,13 @@ java {
     withJavadocJar()
 }
 
+// ERA SOURCE FOLDERS. What differs between the 26.x and 26.4 bands lives in src/<era>/java and
+// src/<era>/resources of each module; the band's versions file names its era.
+eras.split(',').collect { it.trim() }.findAll { it }.each { era ->
+    sourceSets.main.java.srcDir("src/${era}/java")
+    sourceSets.main.resources.srcDir("src/${era}/resources")
+}
+
 tasks.withType(Jar).configureEach {
     from(rootProject.file('../LICENSE')) {
         rename { "${it}_${mod_name}" }

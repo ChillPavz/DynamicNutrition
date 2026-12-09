@@ -77,13 +77,7 @@ public final class DynamicNutritionNeoForgeClient {
         modBus.addListener(RegisterGuiLayersEvent.class, event ->
                 event.registerAboveAll(
                         Identifier.fromNamespaceAndPath(Constants.MOD_ID, "nutrients"),
-                        (graphics, delta) -> {
-                            if (RightColumn.available()) {
-                                RightColumn.set(NutritionHud.renderOnCounter(graphics, RightColumn.get()));
-                            } else {
-                                NutritionHud.render(graphics, delta);
-                            }
-                        }));
+                        NutritionHudLayer.LAYER));
 
         // Init.Post is a GAME bus event and fires again whenever the screen re-inits, which the
         // inventory does when the recipe book is toggled and the panel moves.

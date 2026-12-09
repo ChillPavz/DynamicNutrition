@@ -20,6 +20,24 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
+// ONE FOLDER, TWO BUILDS. -Pmc picks a file in versions/: everything that changes with Minecraft
+// (versions, ranges, the jar's band, which era source folders are compiled) lives there and nowhere
+// else, so no stale value can shadow it.
+//   ./gradlew build              the 26.x band: one jar per loader for 26.1 to 26.3
+//   ./gradlew build -Pmc=26.4    the 26.4 band
+def band = providers.gradleProperty('mc').getOrElse('26.x')
+def bandFile = file("versions/${band}.properties")
+if (!bandFile.exists()) {
+    def known = file('versions').list().findAll { it.endsWith('.properties') }.collect { it - '.properties' }.sort()
+    throw new GradleException("Unknown Minecraft band '${band}' (-Pmc). Known: ${known.join(', ')}")
+}
+def bandProps = new Properties()
+bandFile.withInputStream { bandProps.load(it) }
+gradle.beforeProject { p ->
+    bandProps.each { key, value -> p.ext.set(key as String, value) }
+}
+logger.lifecycle("Dynamic Nutrition, Minecraft band ${band} (${bandProps.minecraft_version}; eras ${bandProps.eras})")
+
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = 'dynamicnutrition'
 includeBuild('build-logic')

@@ -125,6 +125,11 @@ public final class NutritionHud {
      * rows, the bubbles while they show, and the rows of the known HUD mods. See {@link HudPlacement}.
      */
     public static void render(GuiGraphicsExtractor gfx, DeltaTracker delta) {
+        render(gfx);
+    }
+
+    /** The same, for the HUD callbacks of 26.4, which no longer pass a DeltaTracker. */
+    public static void render(GuiGraphicsExtractor gfx) {
         LocalPlayer player = visiblePlayer();
         if (player != null) {
             // The same test vanilla uses for the bubble row: eyes in water, or short of air.

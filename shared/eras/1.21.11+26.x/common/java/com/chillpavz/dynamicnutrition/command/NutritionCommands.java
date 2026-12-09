@@ -14,8 +14,6 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -68,43 +66,36 @@ public final class NutritionCommands {
                 // open to everyone is, on a server, a creative mode switch for the whole player
                 // list; that has been shipped in this field before and reported as such.
                 .then(Commands.literal("set")
-                        .requires(NutritionCommands::isOperator)
-                        .then(Commands.argument("nutrient", StringArgumentType.word())
-                                .suggests((c, b) -> {
-                                    for (Nutrient n : Nutrients.all()) {
-                                        b.suggest(n.name());
-                                    }
-                                    b.suggest("all");
-                                    return b.buildFuture();
-                                })
+                        .requires(CommandArgs.gamemaster())
+                        .then(Commands.argument("nutrient", CommandArgs.word())
+                                .suggests(CommandArgs.literals(nutrientWords()))
                                 .then(Commands.argument("value",
-                                                IntegerArgumentType.integer(0, (int) PlayerNutrition.MAX))
+                                                CommandArgs.integer(0, (int) PlayerNutrition.MAX))
                                         .executes(NutritionCommands::set))))
                 .then(Commands.literal("forget")
-                        .requires(NutritionCommands::isOperator)
+                        .requires(CommandArgs.gamemaster())
                         .executes(NutritionCommands::forget))
                 .then(Commands.literal("drain")
-                        .requires(NutritionCommands::isOperator)
+                        .requires(CommandArgs.gamemaster())
                         .executes(ctx -> setAll(ctx, 0)))
                 .then(Commands.literal("fill")
-                        .requires(NutritionCommands::isOperator)
+                        .requires(CommandArgs.gamemaster())
                         .executes(ctx -> setAll(ctx, (int) PlayerNutrition.MAX)))
                 .then(Commands.literal("export")
-                        // Integer permission levels are GONE at 26.x: hasPermission(int) does not
-                        // exist and the levels are PermissionCheck objects tested against the
-                        // source's own PermissionSet.
-                        .requires(source ->
-                                Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+                        .requires(CommandArgs.gamemaster())
                         .executes(NutritionCommands::export)));
     }
 
-    /**
-     * Integer permission levels are GONE at 26.x: {@code hasPermission(int)} does not exist and the
-     * levels are {@code PermissionCheck} objects tested against the source's own set.
-     */
-    private static boolean isOperator(CommandSourceStack source) {
-        return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+    /** Every nutrient's name, then "all": what the nutrient argument completes to. */
+    private static String[] nutrientWords() {
+        java.util.List<String> words = new java.util.ArrayList<>();
+        for (Nutrient n : Nutrients.all()) {
+            words.add(n.name());
+        }
+        words.add("all");
+        return words.toArray(new String[0]);
     }
+
 
     /**
      * Set one nutrient, or all of them with the name "all".
@@ -114,8 +105,8 @@ public final class NutritionCommands {
      * exactly the part most worth checking.
      */
     private static int set(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
-        String name = StringArgumentType.getString(ctx, "nutrient");
-        int value = IntegerArgumentType.getInteger(ctx, "value");
+        String name = CommandArgs.getString(ctx, "nutrient");
+        int value = CommandArgs.getInteger(ctx, "value");
         if ("all".equalsIgnoreCase(name)) {
             return setAll(ctx, value);
         }
