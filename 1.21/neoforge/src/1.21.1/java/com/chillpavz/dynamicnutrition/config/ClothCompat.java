@@ -32,6 +32,8 @@ public final class ClothCompat {
 
     private static boolean available;
 
+    private static boolean tooltipsInstalled;
+
     private ClothCompat() {
     }
 
@@ -81,7 +83,12 @@ public final class ClothCompat {
         try {
             // AutoConfig on this band. Cloth split the GUI entry point out into AutoConfigClient at
             // 26.1; before that the screen comes from AutoConfig itself.
-            return AutoConfig.getConfigScreen(ClothConfigData.class, parent).get();
+            if (!tooltipsInstalled) {
+                // Here and not in init: the GUI registry is client-only, and this runs only on a client.
+                ClothTooltips.install(AutoConfig.getGuiRegistry(ClothConfigData.class));
+                tooltipsInstalled = true;
+            }
+            return ClothTooltips.wrap(AutoConfig.getConfigScreen(ClothConfigData.class, parent).get());
         } catch (Throwable t) {
             Constants.LOG.warn("Could not open the config screen: {}", t.toString());
             return null;
@@ -130,6 +137,7 @@ public final class ClothCompat {
         NutritionConfig.browserUnvaluedFoods = data.browserUnvaluedFoods;
         NutritionConfig.effectHoverEnabled = data.effectHoverEnabled;
         NutritionConfig.ketosisEnabled = data.ketosisEnabled;
+        NutritionConfig.configTooltips = data.configTooltips;
         NutritionConfig.hungerDrainPercent = Math.max(10, Math.min(200, data.hungerDrainPercent));
         NutritionConfig.satietyPercent = Math.max(0, Math.min(100, data.satietyPercent));
         NutritionConfig.activityDecayPercent = Math.max(0, Math.min(100, data.activityDecayPercent));

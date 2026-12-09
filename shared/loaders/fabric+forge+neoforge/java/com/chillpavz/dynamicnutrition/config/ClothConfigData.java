@@ -27,6 +27,11 @@ public class ClothConfigData implements ConfigData {
 
     // ---------------------------------------------------------------- HUD
 
+    // First row of the first tab: it governs the screen itself, so it should be the easiest to find.
+    @ConfigEntry.Category("hud")
+    @ConfigEntry.Gui.Tooltip
+    public boolean configTooltips = true;
+
     @ConfigEntry.Category("hud")
     @ConfigEntry.Gui.Tooltip
     public boolean hudEnabled = true;
@@ -123,16 +128,8 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
-    public List<String> speedExtra = new ArrayList<>();
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     public int slownessPercent = 50;
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
-    public List<String> slownessExtra = new ArrayList<>();
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
@@ -141,16 +138,8 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
-    public List<String> strengthExtra = new ArrayList<>(NutritionConfig.DEFAULT_STRENGTH_EXTRA);
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     public int weaknessPercent = 50;
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
-    public List<String> weaknessExtra = new ArrayList<>(NutritionConfig.DEFAULT_WEAKNESS_EXTRA);
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
@@ -159,16 +148,8 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
-    public List<String> resistanceExtra = new ArrayList<>();
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     public int hungerPercent = 50;
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
-    public List<String> hungerExtra = new ArrayList<>();
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
@@ -177,16 +158,8 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
-    public List<String> regenerationExtra = new ArrayList<>();
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     public int blindnessPercent = 50;
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
-    public List<String> blindnessExtra = new ArrayList<>();
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
@@ -195,14 +168,52 @@ public class ClothConfigData implements ConfigData {
 
     @ConfigEntry.Category("effects")
     @ConfigEntry.Gui.Tooltip
-    public List<String> hasteExtra = new ArrayList<>(NutritionConfig.DEFAULT_HASTE_EXTRA);
-
-    @ConfigEntry.Category("effects")
-    @ConfigEntry.Gui.Tooltip
     @ConfigEntry.BoundedDiscrete(min = 0, max = 100)
     public int miningFatiguePercent = 50;
 
-    @ConfigEntry.Category("effects")
+    // ---------------------------------------------------------------- attributes
+
+    // The extra attributes of each effect. Their own tab since the lists made Effects hard to read;
+    // declared after effects so the tab sits right after it. The saved file is flat, so moving a
+    // field between tabs changes nothing on disk.
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> speedExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> slownessExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> strengthExtra = new ArrayList<>(NutritionConfig.DEFAULT_STRENGTH_EXTRA);
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> weaknessExtra = new ArrayList<>(NutritionConfig.DEFAULT_WEAKNESS_EXTRA);
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> resistanceExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> hungerExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> regenerationExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> blindnessExtra = new ArrayList<>();
+
+    @ConfigEntry.Category("attributes")
+    @ConfigEntry.Gui.Tooltip
+    public List<String> hasteExtra = new ArrayList<>(NutritionConfig.DEFAULT_HASTE_EXTRA);
+
+    @ConfigEntry.Category("attributes")
     @ConfigEntry.Gui.Tooltip
     public List<String> miningFatigueExtra = new ArrayList<>(NutritionConfig.DEFAULT_MINING_FATIGUE_EXTRA);
 

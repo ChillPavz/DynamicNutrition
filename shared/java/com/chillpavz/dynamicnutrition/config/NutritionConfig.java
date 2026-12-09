@@ -241,6 +241,9 @@ public final class NutritionConfig {
      */
     public static boolean browserUnvaluedFoods = false;
 
+    /** Whether rows of the config screen show their explanation on hover. Client side only. */
+    public static boolean configTooltips = true;
+
     /** Whether hovering Well Nourished or Malnourished lists the effects it stands for. */
     public static boolean effectHoverEnabled = true;
 
