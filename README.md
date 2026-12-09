@@ -1,7 +1,7 @@
 # Dynamic Nutrition
 
 Five nutrients, tracked from everything you eat, with values modelled on real nutritional data.
-For Minecraft **1.20** through **26.3** on **Fabric**, **NeoForge** and **Forge**: see
+For Minecraft **1.20** through **26.4** on **Fabric**, **NeoForge** and **Forge**: see
 [Versions](#versions) for exactly which.
 
 Hunger tells you how long since you last ate. It says nothing about what you ate. Dynamic Nutrition
@@ -98,7 +98,8 @@ melee: Strength and Weakness also change ranged damage (`@ranged`: Ranged Weapon
 Attributes, Pufferfish's Attributes) and spell power (Spell Power Attributes, Iron's Spells 'n
 Spellbooks, Ars Nouveau), and Haste and Mining Fatigue change draw speed (`@draw`: Ranged Weapon API,
 Apothic Attributes) and spell haste (Spell Power Attributes, Iron's Spells 'n Spellbooks). Tested in
-game on NeoForge 26.3 with Ranged Weapon API, Spell Power Attributes and Pufferfish's Attributes.
+game on NeoForge 26.3 with Ranged Weapon API, Spell Power Attributes and Pufferfish's Attributes,
+and on NeoForge 1.21.1 with Apothic Attributes, Iron's Spells 'n Spellbooks and Ars Nouveau.
 
 ## Body temperature mods
 
@@ -148,6 +149,7 @@ Other HUD mods, and these mods on other loaders or versions, have not been teste
 | Minecraft | Loaders | Cloth Config | Source folder |
 |---|---|---|---|
 | 26.1, 26.2, 26.3 | Fabric, NeoForge | optional | `26.x` |
+| 26.4 | Fabric, NeoForge | optional | `26.x` |
 | 1.21.11 | Fabric, NeoForge | required | `1.21` |
 | 1.21, 1.21.1 | Fabric, NeoForge | required | `1.21` |
 | 1.20, 1.20.1 | Fabric, Forge (also runs on NeoForge 47.1) | optional | `1.20` |
@@ -162,7 +164,7 @@ Code and art that are identical in every version live once, in `shared/`.
 
 | Folder | JDK to run Gradle | Command |
 |---|---|---|
-| `26.x` | 25 | `./gradlew build` |
+| `26.x` | 25 | `./gradlew build` and `./gradlew build -Pmc=26.4` |
 | `1.21` | 24 | `./gradlew build -Pmc=1.21.1` and `./gradlew build -Pmc=1.21.11` |
 | `1.20` | 22 | `./gradlew build` |
 
