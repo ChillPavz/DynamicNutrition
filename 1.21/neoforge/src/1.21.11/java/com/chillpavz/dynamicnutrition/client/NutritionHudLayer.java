@@ -1,7 +1,11 @@
 package com.chillpavz.dynamicnutrition.client;
 
 import net.minecraft.client.DeltaTracker;
+import com.chillpavz.dynamicnutrition.Constants;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.GuiLayer;
 
 /**
@@ -12,6 +16,13 @@ import net.neoforged.neoforge.client.gui.GuiLayer;
 final class NutritionHudLayer {
 
     private NutritionHudLayer() {
+    }
+
+    /** A MOD bus event: above every layer, placed by NeoForge's right-column counter. */
+    static void register(IEventBus modBus) {
+        modBus.addListener(RegisterGuiLayersEvent.class, event ->
+                event.registerAboveAll(
+                        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "nutrients"), LAYER));
     }
 
     static final GuiLayer LAYER = (graphics, delta) -> draw(graphics, delta);

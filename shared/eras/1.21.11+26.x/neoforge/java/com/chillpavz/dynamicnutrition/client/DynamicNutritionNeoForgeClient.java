@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -74,10 +73,8 @@ public final class DynamicNutritionNeoForgeClient {
         // chose (food, bubbles, Tough As Nails' thirst, Iron's Spells' mana, anything that plays by
         // the counter) and the strip goes on top of whatever the column holds. It still raises the
         // counter, for a mod that reads it later still.
-        modBus.addListener(RegisterGuiLayersEvent.class, event ->
-                event.registerAboveAll(
-                        Identifier.fromNamespaceAndPath(Constants.MOD_ID, "nutrients"),
-                        NutritionHudLayer.LAYER));
+        // The event's name is per band (NeoForge 26.4 renamed it), so the band's own layer class registers.
+        NutritionHudLayer.register(modBus);
 
         // Init.Post is a GAME bus event and fires again whenever the screen re-inits, which the
         // inventory does when the recipe book is toggled and the panel moves.
