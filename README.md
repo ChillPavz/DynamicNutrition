@@ -45,7 +45,12 @@ Foodsystem's stations), and its setting that hides the two icons beside the inve
 On Windows, in single player: the values of the 40 vanilla foods, eating, the effects, hunger, dying,
 ketosis, the screens, the strip, the tooltips, the settings page, and leaving and rejoining a world.
 
-Multiplayer servers, foods of other mods, Linux and macOS have not been tested.
+Also in one game with Farmer's Delight 0.5.1, Expanded Delight 0.6.1, End's Delight, Nether's Delight,
+Ocean's Delight, Karak Tea, Roots Classic, Crate Delight, both AppleSkin ports and Realistic Survival:
+247 of the 248 foods had values, and a food of each food mod that adds edible ones was eaten. Some of those
+mods are made for older Horizon builds than this one, so copies adapted to this build were used.
+
+Multiplayer servers, Linux and macOS have not been tested.
 
 ## Building
 
