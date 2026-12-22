@@ -2,7 +2,7 @@
 
 Nothing under assets/ is edited by hand: the textures and texts live in the Java repo (the `main` branch,
 checked out beside this folder) and are copied from there. So are the nutrition values and advancements
-under data/, and the word and tag rules in src/words_data.rs. Only data/dynamicnutrition/horizon/ belongs
+under data/ (but not the tags), and the word and tag rules in src/words_data.rs. Only data/dynamicnutrition/horizon/ belongs
 to this edition.
 
 USAGE (from anywhere)

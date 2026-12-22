@@ -36,6 +36,8 @@ pub struct Client {
     pub meal: Values,
     hud: bool,
     air: bool,
+    /// Rows other mods put on the hunger bar.
+    others: i32,
     /// Rows of the ridden mount's hearts.
     mount_rows: i32,
 }
@@ -122,7 +124,9 @@ pub fn tick(host: &mut dyn ClientHost) {
     let entity = player.entity();
     let air = entity.is_under_water(host) == Some(true)
         || entity.air_supply(host).zip(entity.max_air_supply(host)).is_some_and(|(air, most)| air < most);
+    let others = other_rows(host);
     let mut client = client();
+    client.others = others;
     client.nutrition = Some(nutrition);
     client.hud = eats;
     client.air = air;
@@ -159,6 +163,14 @@ const FOOD_UP: i32 = 39;
 const ROW: i32 = 10;
 const ROW_GAP: i32 = 2;
 
+/// Mods that always draw a row right over the hunger bar: Realistic Survival its thirst.
+const ROW_MODS: [&str; 1] = ["realistic_survival"];
+
+fn other_rows(host: &dyn Host) -> i32 {
+    let mods = host.mods();
+    ROW_MODS.iter().filter(|id| mods.get(id).is_some()).count() as i32
+}
+
 /// Draw part of one of the mod's own images, pixel for pixel.
 pub fn picture(draw: &mut dyn DrawContext, image: &str, at: [i32; 2], from: [i32; 2], size: [i32; 2], tex: [i32; 2]) {
     let Ok(id) = Identifier::parse(image) else {
@@ -179,8 +191,8 @@ pub fn filled(length: i32, level: f32) -> i32 {
 }
 
 /// Where the strip goes: over the hunger bar, and over what stands on it.
-fn strip_place([width, height]: [i32; 2], air: bool, mount_rows: i32, nudge: [i32; 2]) -> [i32; 2] {
-    let up = FOOD_UP + ROW * ((mount_rows - 1).max(0) + i32::from(air));
+fn strip_place([width, height]: [i32; 2], rows: i32, mount_rows: i32, nudge: [i32; 2]) -> [i32; 2] {
+    let up = FOOD_UP + ROW * ((mount_rows - 1).max(0) + rows);
     let x = width / 2 + BAR_RIGHT + nudge[0] - STRIP_SIZE[0];
     let y = height - up - ROW_GAP - STRIP_H + nudge[1];
     [x.clamp(0, (width - STRIP_SIZE[0]).max(0)), y.clamp(0, (height - STRIP_H).max(0))]
@@ -193,7 +205,7 @@ pub fn draw_strip(draw: &mut dyn DrawContext) {
             return;
         };
         let nudge = [settings::HUD_X.get(), settings::HUD_Y.get()];
-        let place = strip_place(draw.size().map(|v| v as i32), client.air, client.mount_rows, nudge);
+        let place = strip_place(draw.size().map(|v| v as i32), client.others + i32::from(client.air), client.mount_rows, nudge);
         (nutrition.levels, client.meal, place)
     };
     let [left, top] = place;
@@ -314,11 +326,12 @@ mod tests {
 
     #[test]
     fn the_strip_stands_on_the_hunger_bar_and_moves_up_for_air_and_mounts() {
-        let at = |air, mount, nudge| strip_place([427, 240], air, mount, nudge);
+        let at = |air, mount, nudge| strip_place([427, 240], i32::from(air), mount, nudge);
         assert_eq!(at(false, 0, [0, 0]), [213 + 91 - 56, 240 - 39 - 7]);
         assert_eq!(at(true, 0, [0, 0])[1], at(false, 0, [0, 0])[1] - 10);
         assert_eq!(at(false, 1, [0, 0]), at(false, 0, [0, 0]));
         assert_eq!(at(true, 3, [0, 0])[1], at(false, 0, [0, 0])[1] - 30);
+        assert_eq!(strip_place([427, 240], 2, 0, [0, 0])[1], at(false, 0, [0, 0])[1] - 20);
         assert_eq!(at(false, 0, [999, 999]), [427 - 56, 235]);
         assert_eq!(at(false, 0, [-999, -999]), [0, 0]);
     }

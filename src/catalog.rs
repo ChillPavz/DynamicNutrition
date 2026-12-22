@@ -24,6 +24,7 @@ pub fn build(host: &dyn Host) -> Table {
             id: key.id(host),
             food: host.item_default_component(key, "minecraft:food").map(|food| food_of(&food)),
             consumable: host.item_default_component(key, "minecraft:consumable").is_some(),
+            damageable: host.max_damage(key).is_some_and(|most| most > 0),
             single: host.max_stack_size(key) == Some(1),
             leaves_remainder: leaves_remainder(host, key),
             tags: named.collect(),

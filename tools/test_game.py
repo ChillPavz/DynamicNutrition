@@ -7,7 +7,8 @@ Start the game first, with a control socket and cheats, then:
 hunger empties the nutrients, `death` dying, `screens` the bars, the finder and the browser, `hud` the
 strip's pixels (both need Pillow and a 1280x720 window), `settings` the settings page,
 `looks` tooltips and the fog, `ketosis` a day without carbs. All when none is named. Parts can run at the same
-time in clients of their own. `derived` only runs when named: it needs a data pack that empties
+time in clients of their own. `mods` and `derived` only run when named. `mods` eats
+foods of the Farmer's Delight family, Roots Classic and Realistic Survival, whichever are installed. `derived` needs a data pack that empties
 both files under data/dynamicnutrition/nutrition/, and compares with the Java edition's export given in
 the environment variable JAVA_EXPORT.
 """
@@ -513,7 +514,7 @@ if 'screens' in PARTS:
 if 'hud' in PARTS:
     art = texture('strip')
 
-    def strip(air=0):
+    def strip(air=int(os.environ.get('ROWS_ABOVE', 0))):
         """For each nutrient, how many of its ten pixels are filled and how many the meal would add."""
         shot = Shot()
         left, top = shot.size[0] // 2 + 91 - 56, shot.size[1] - 39 - 7 - 10 * air
@@ -676,6 +677,24 @@ if 'ketosis' in PARTS:
     put(carbohydrates=40)
     second()
     check('ketosis: carbs end it', ctl('messages', 1)['actionbar'], 'Your body is back on carbs')
+
+if 'mods' in PARTS:
+    # Whole meals of other mods: eaten, they add what the table says, and keep their own effects.
+    table = exported()
+    foods = [i for i in ('farmersdelight:hamburger', 'farmersdelight:apple_pie_slice', 'expandeddelight:cheese_slice', 'ends_delight:chorus_fruit_grain',
+                         'nethersdelight:ground_strider', 'oceansdelight:fugu_slice', 'rootsclassic:elderberry', 'realistic_survival:cheese') if i in table]
+    check('mods: there are some', len(foods) > 0, True)
+    for item in foods:
+        fresh()
+        starve()
+        put(all=20)
+        run('item replace entity @s weapon.mainhand with ' + item)
+        ctl('wait', 5)
+        ctl('use-item', '--hold', 2.2)
+        ctl('wait', 5)
+        # Hunger may burn a point meanwhile.
+        gained, want = [v - 20 for v in levels()], of(table[item])
+        check('mods: ' + item, all(w - 1 <= g <= w for g, w in zip(gained, want)) or (gained, want), True)
 
 run('gamerule send_command_feedback true')
 print('%d failed%s' % (len(failed), ': ' + ', '.join(failed) if failed else ''))

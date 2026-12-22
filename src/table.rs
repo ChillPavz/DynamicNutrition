@@ -21,6 +21,8 @@ pub struct Item {
     /// Can be consumed.
     pub consumable: bool,
     pub single: bool,
+    /// Wears out with use.
+    pub damageable: bool,
     pub leaves_remainder: bool,
     pub tags: Vec<String>,
 }
@@ -34,11 +36,15 @@ impl Item {
         self.food.is_some() && self.consumable
     }
 
-    /// Something a recipe uses rather than eats.
+    /// Something a recipe uses rather than eats. A whole pie or cake may also come one to a slot, so
+    /// what is named after food only counts as a tool when it wears out.
     fn tool(&self) -> bool {
         let empty = ["minecraft:glass_bottle", "minecraft:bowl", "minecraft:bucket"];
         empty.contains(&self.id.as_str())
-            || !self.edible() && self.single && !self.leaves_remainder
+            || !self.edible()
+                && self.single
+                && !self.leaves_remainder
+                && (self.damageable || words::of_name(self.names().1) == 0)
     }
 }
 
@@ -537,6 +543,23 @@ mod tests {
             .table();
         let dish = worth(&mut table, "a:dish");
         assert_eq!((dish.values, dish.from.len()), ([10, 0, 0, 0, 0], 1));
+    }
+
+    #[test]
+    fn a_slice_is_worth_its_pie_and_a_knife_nothing() {
+        let mut world = World::new()
+            .food("minecraft:apple", (4, 2.4), &["c:foods/fruit"])
+            .thing("a:apple_pie", &[])
+            .thing("a:carrot_knife", &["c:foods/fruit"])
+            .food("a:pie_slice", (3, 1.8), &["c:foods/pie"])
+            .recipe("a:pie", "a:apple_pie", &["minecraft:apple"], false)
+            .recipe("a:cut", "a:pie_slice", &["a:apple_pie", "a:carrot_knife"], false);
+        world.items[1].single = true;
+        (world.items[2].single, world.items[2].damageable) = (true, true);
+        let mut table = world.table();
+        let slice = worth(&mut table, "a:pie_slice");
+        assert_eq!((slice.values, slice.source), ([6, 0, 0, 6, 0], Source::Recipe));
+        assert_eq!(slice.from, [1]);
     }
 
     #[test]
