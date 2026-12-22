@@ -1,5 +1,6 @@
 //! The mod's own screens: the five bars, the food finder and the food browser.
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use mod_api::client::widgets::{Outcome, TextField, WidgetId, Widgets};
 use mod_api::{ClientHost, DrawContext, Flow, Identifier, ItemStack, ScreenView, SoundPlay, Text};
@@ -50,7 +51,8 @@ pub struct Painter<'a> {
 
 impl Painter<'_> {
     pub fn panel(&mut self, at: Rect) {
-        self.draw.gui_nine_slice("dynamicnutrition:panel", at.floats(), u32::MAX);
+        // This call wants the sprite's whole name, unlike `sprite`.
+        self.draw.gui_nine_slice("dynamicnutrition:gui/sprites/panel", at.floats(), u32::MAX);
     }
 
     pub fn fill(&mut self, at: Rect, color: u32) {
@@ -268,6 +270,8 @@ enum Ask {
 /// The open pages, the one on top last.
 static PAGES: Mutex<Vec<Page>> = Mutex::new(Vec::new());
 static ASKED: Mutex<Option<Ask>> = Mutex::new(None);
+/// The bars were opened from the inventory, so leaving them goes back to it.
+static FROM_INVENTORY: AtomicBool = AtomicBool::new(false);
 
 pub fn ask_open() {
     *lock(&ASKED) = Some(Ask::Open);
@@ -292,17 +296,32 @@ pub fn tick(host: &mut dyn ClientHost) {
     let asked = lock(&ASKED).take();
     match asked {
         Some(Ask::Open) => {
+            // A mod's screen does not open over another one.
+            let covered = host.current_screen().is_some() && host.close_screen();
+            FROM_INVENTORY.store(covered, Ordering::Relaxed);
             *lock(&PAGES) = vec![Page::Bars(None)];
-            // Over the inventory it goes back to it; in the world it opens on its own.
-            if !host.mod_screen_open_over_menu(ID) && !host.mod_screen_open(ID) {
+            if !host.mod_screen_open(ID) {
                 lock(&PAGES).clear();
             }
         }
-        Some(Ask::Close) => host.mod_screen_close(ID),
+        Some(Ask::Close) => {
+            host.mod_screen_close(ID);
+            go_back_to_inventory(host);
+        }
         None => {}
     }
     if !ours(host) {
-        lock(&PAGES).clear();
+        // Escape: from the bars it goes back too, from the finder it closes everything.
+        let left = lock(&PAGES).split_off(0);
+        if matches!(left.last(), Some(Page::Bars(_))) {
+            go_back_to_inventory(host);
+        }
+    }
+}
+
+fn go_back_to_inventory(host: &mut dyn ClientHost) {
+    if FROM_INVENTORY.swap(false, Ordering::Relaxed) {
+        host.open_inventory();
     }
 }
 
@@ -397,7 +416,7 @@ pub fn key(host: &dyn ClientHost, key: &str, modifiers: u32) -> Flow {
     if let Some(Page::Finder(finder, widgets, _)) = pages.last_mut()
         && widgets.focused().is_some()
     {
-        if key == "escape" {
+        if key == "key.keyboard.escape" {
             return Flow::Continue;
         }
         if let Outcome::Changed(field) = widgets.key_pressed(host, key, modifiers) {
@@ -406,11 +425,16 @@ pub fn key(host: &dyn ClientHost, key: &str, modifiers: u32) -> Flow {
         return Flow::Cancel;
     }
     let ours = host.mod_key(ID, crate::KEY).is_some_and(|(bound, _)| bound == key);
-    if ours || key == "e" {
+    if ours || is_inventory_key(host, key) {
         back(&mut pages);
         return Flow::Cancel;
     }
     Flow::Continue
+}
+
+fn is_inventory_key(host: &dyn ClientHost, key: &str) -> bool {
+    let binds = host.all_keybinds();
+    binds.iter().any(|bind| bind.owner.is_empty() && bind.id == "key.inventory" && bind.key == key)
 }
 
 pub fn typed(host: &dyn ClientHost, c: char) -> Flow {
