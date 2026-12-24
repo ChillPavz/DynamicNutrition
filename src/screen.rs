@@ -92,7 +92,7 @@ impl Painter<'_> {
     }
 
     /// One of the small buttons, lit while the pointer is on it.
-    pub fn button(&mut self, button: &Button, lit: bool, mouse: [i32; 2]) {
+    pub fn button(&mut self, button: &ImageButton, lit: bool, mouse: [i32; 2]) {
         let on = button.at.has(mouse);
         let Rect { x, y, w, h } = button.at;
         let from = if on || lit { w + 1 } else { 0 };
@@ -103,13 +103,13 @@ impl Painter<'_> {
     }
 }
 
-pub struct Button {
+pub struct ImageButton {
     pub at: Rect,
     image: &'static str,
     tip: &'static str,
 }
 
-impl Button {
+impl ImageButton {
     pub fn back(x: i32, y: i32) -> Self {
         let at = Rect { x, y, w: 10, h: 8 };
         Self { at, image: "dynamicnutrition:textures/gui/arrows.png", tip: "gui.back" }
@@ -162,12 +162,12 @@ impl Bars {
         Rect { x, y: self.row(n), w: self.bar_x - GAP - x, h: ROW }
     }
 
-    fn back(&self) -> Button {
-        Button::back(self.panel.x + PAD, self.panel.y + PAD)
+    fn back(&self) -> ImageButton {
+        ImageButton::back(self.panel.x + PAD, self.panel.y + PAD)
     }
 
-    fn help(&self) -> Button {
-        Button::help(self.panel.x + self.panel.w - PAD, self.panel.y + PAD)
+    fn help(&self) -> ImageButton {
+        ImageButton::help(self.panel.x + self.panel.w - PAD, self.panel.y + PAD)
     }
 }
 

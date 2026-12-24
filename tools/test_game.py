@@ -526,6 +526,9 @@ if 'hud' in PARTS:
         return rows
 
     fresh()
+    # Its line in the chat would lie over the strip.
+    run('advancement grant @s through dynamicnutrition:root')
+    ctl('wait', 220)
     want = [100, 0, 50, 73, 26]
     put(**dict(zip(NAMES, want)))
     second()
@@ -599,7 +602,8 @@ if 'settings' in PARTS:
     settings(hunger_drain_speed=(50 - 10) / 190)
     half = drained()
     print('     drained: plain %s, at 200%% %s, at 50%% %s' % (plain, double, half))
-    check('settings: hunger drains twice as fast', abs(double - 2 * plain) <= 1, True)
+    # Food shows in whole points, so twice a reading can be two off.
+    check('settings: hunger drains twice as fast', abs(double - 2 * plain) <= 2, True)
     check('settings: and half as fast', abs(half - plain / 2) <= 1, True)
     base = attribute('attack_damage')
     put(all=100)

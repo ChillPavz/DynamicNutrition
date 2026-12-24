@@ -9,7 +9,7 @@ use mod_api::{ClientHost, Host, Identifier, Tag, Text};
 use crate::balance::score;
 use crate::client::{client, filled, food_lines, item_name};
 use crate::nutrient::{ALL, COUNT, MAX, NOTHING, Values, total};
-use crate::screen::{Button, GAP, HOVER, ICON, LINE, PAD, Painter, Rect, TEXT};
+use crate::screen::{GAP, HOVER, ICON, ImageButton, LINE, PAD, Painter, Rect, TEXT};
 use crate::{settings, text};
 
 const MOST: [i32; 2] = [270, 240];
@@ -166,17 +166,17 @@ impl Finder {
         }
     }
 
-    pub fn back(&self) -> Button {
-        Button::back(self.layout.left + PAD, self.layout.top + PAD)
+    pub fn back(&self) -> ImageButton {
+        ImageButton::back(self.layout.left + PAD, self.layout.top + PAD)
     }
 
-    fn star(&self) -> Option<Button> {
-        matches!(self.list, List::Nutrient(_)).then(|| Button::star(self.layout.right(), self.layout.top + PAD))
+    fn star(&self) -> Option<ImageButton> {
+        matches!(self.list, List::Nutrient(_)).then(|| ImageButton::star(self.layout.right(), self.layout.top + PAD))
     }
 
-    pub fn browse(&self) -> Option<Button> {
+    pub fn browse(&self) -> Option<ImageButton> {
         let star = self.star()?;
-        Some(Button::crate_(star.at.x - GAP, self.layout.top + PAD))
+        Some(ImageButton::crate_(star.at.x - GAP, self.layout.top + PAD))
     }
 
     /// Whether the open list of mods lies over this place.

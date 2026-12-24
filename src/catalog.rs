@@ -6,7 +6,7 @@ use mod_api::{Host, Identifier, PackType, Tag};
 
 use crate::ID;
 use crate::nutrient::{NOTHING, by_name};
-use crate::table::{Item, Recipe, Table};
+use crate::table::{ItemFacts, RecipeFacts, Table};
 
 const COOKING: [&str; 3] = ["minecraft:smelting", "minecraft:smoking", "minecraft:campfire_cooking"];
 
@@ -20,7 +20,7 @@ pub fn build(host: &dyn Host) -> Table {
             let name = names.entry(tag).or_insert_with(|| tags.name(tag).map(|name| name.to_string()));
             name.clone()
         });
-        items.push(Item {
+        items.push(ItemFacts {
             id: key.id(host),
             food: host.item_default_component(key, "minecraft:food").map(|food| food_of(&food)),
             consumable: host.item_default_component(key, "minecraft:consumable").is_some(),
@@ -60,7 +60,7 @@ fn leaves_remainder(host: &dyn Host, key: mod_api::ItemKey) -> bool {
         || matches!(key.id(host).as_str(), "minecraft:milk_bucket" | "minecraft:water_bucket" | "minecraft:lava_bucket")
 }
 
-fn recipes(host: &dyn Host, index: &HashMap<String, usize>) -> Vec<(usize, Recipe)> {
+fn recipes(host: &dyn Host, index: &HashMap<String, usize>) -> Vec<(usize, RecipeFacts)> {
     let mut found = Vec::new();
     for kind in host.recipe_types().iter() {
         for recipe in host.recipes_of_type(kind).iter() {
@@ -80,7 +80,7 @@ fn recipes(host: &dyn Host, index: &HashMap<String, usize>) -> Vec<(usize, Recip
             let cooks = COOKING.contains(&kind.as_str());
             for made in makes.iter().filter_map(|id| index.get(id)) {
                 let ingredients = ingredients.clone();
-                found.push((*made, Recipe { id: recipe.id.clone(), cooks, ingredients }));
+                found.push((*made, RecipeFacts { id: recipe.id.clone(), cooks, ingredients }));
             }
         }
     }

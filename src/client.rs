@@ -46,21 +46,21 @@ static CLIENT: Mutex<Option<Client>> = Mutex::new(None);
 
 /// Never call the game while holding this for longer than a read.
 pub fn client() -> impl std::ops::DerefMut<Target = Client> {
-    struct Guard(MutexGuard<'static, Option<Client>>);
-    impl std::ops::Deref for Guard {
+    struct Held(MutexGuard<'static, Option<Client>>);
+    impl std::ops::Deref for Held {
         type Target = Client;
         fn deref(&self) -> &Client {
             self.0.as_ref().expect("filled below")
         }
     }
-    impl std::ops::DerefMut for Guard {
+    impl std::ops::DerefMut for Held {
         fn deref_mut(&mut self) -> &mut Client {
             self.0.get_or_insert_default()
         }
     }
     let mut guard = lock(&CLIENT);
     guard.get_or_insert_default();
-    Guard(guard)
+    Held(guard)
 }
 
 impl Client {

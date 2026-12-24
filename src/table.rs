@@ -14,7 +14,7 @@ const DEEPEST: usize = 20;
 const NAMED: usize = 4;
 
 #[derive(Clone, Debug, Default)]
-pub struct Item {
+pub struct ItemFacts {
     pub id: String,
     /// Hunger and saturation, for anything with food in it.
     pub food: Option<(i32, f32)>,
@@ -27,7 +27,7 @@ pub struct Item {
     pub tags: Vec<String>,
 }
 
-impl Item {
+impl ItemFacts {
     fn names(&self) -> (&str, &str) {
         self.id.split_once(':').unwrap_or(("minecraft", &self.id))
     }
@@ -50,7 +50,7 @@ impl Item {
 
 /// Items are named by their place in the catalog.
 #[derive(Clone, Debug, Default)]
-pub struct Recipe {
+pub struct RecipeFacts {
     pub id: String,
     pub cooks: bool,
     /// For each place, the items that fit it.
@@ -128,11 +128,11 @@ fn strongest(values: &Values) -> Set {
 
 #[derive(Default)]
 pub struct Table {
-    items: Vec<Item>,
+    items: Vec<ItemFacts>,
     by_id: HashMap<String, usize>,
     by_path: HashMap<String, Vec<usize>>,
     /// By what they make, in the order of their ids.
-    recipes: HashMap<usize, Vec<Recipe>>,
+    recipes: HashMap<usize, Vec<RecipeFacts>>,
     explicit: HashMap<usize, Values>,
     known: HashMap<usize, Worth>,
     resolving: HashSet<usize>,
@@ -140,7 +140,7 @@ pub struct Table {
 
 impl Table {
     /// `recipes` come with the item each makes.
-    pub fn new(items: Vec<Item>, recipes: Vec<(usize, Recipe)>) -> Self {
+    pub fn new(items: Vec<ItemFacts>, recipes: Vec<(usize, RecipeFacts)>) -> Self {
         let mut table = Self::default();
         for (index, item) in items.iter().enumerate() {
             table.by_id.insert(item.id.clone(), index);
@@ -160,7 +160,7 @@ impl Table {
         self.by_id.get(id).copied()
     }
 
-    pub fn item(&self, index: usize) -> &Item {
+    pub fn item(&self, index: usize) -> &ItemFacts {
         &self.items[index]
     }
 
@@ -412,8 +412,8 @@ mod tests {
     use super::*;
 
     struct World {
-        items: Vec<Item>,
-        recipes: Vec<(usize, Recipe)>,
+        items: Vec<ItemFacts>,
+        recipes: Vec<(usize, RecipeFacts)>,
     }
 
     impl World {
@@ -425,7 +425,7 @@ mod tests {
             let tags = tags.iter().map(|tag| (*tag).to_owned()).collect();
             let food = Some(food).filter(|food| food.0 > 0);
             let consumable = food.is_some();
-            self.items.push(Item { id: id.into(), food, consumable, tags, ..Item::default() });
+            self.items.push(ItemFacts { id: id.into(), food, consumable, tags, ..ItemFacts::default() });
             self
         }
 
@@ -442,7 +442,7 @@ mod tests {
                 .iter()
                 .map(|fits| fits.split('|').map(|id| self.at(id)).collect())
                 .collect();
-            let recipe = Recipe { id: id.into(), cooks, ingredients };
+            let recipe = RecipeFacts { id: id.into(), cooks, ingredients };
             self.recipes.push((self.at(makes), recipe));
             self
         }
