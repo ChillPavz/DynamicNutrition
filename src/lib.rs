@@ -26,7 +26,7 @@ use mod_api::{
     KeyConflictContext, KeyRegistration, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
     LivingEntityUseItemFinishEvent, MobEffectRemoveEvent, PayloadId, PlayerArmSwingEvent, PlayerLoggedInEvent,
     PlayerLoggedOutEvent, PlayerRespawnedEvent, RegisterCommandsEvent, RegisterConfigsEvent,
-    RegisterGuiLayersEvent, Registrar, RegistrationContext, RenderFogEvent, RunModCommandEvent,
+    RegisterGuiLayersEvent, Registrar, RegistrationContext, RenderFogEvent, RenderTooltipGatherComponentsEvent, RunModCommandEvent,
     ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
     ScreenMouseButtonReleasedPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseScrolledPreEvent,
     ScreenRenderPostEvent, ServerHost, ServerTickEvent, ServerTickPhase, SettingChangedEvent, TagsUpdateCause,
@@ -208,6 +208,21 @@ impl Hooks for DynamicNutrition {
         let lines = client::food_lines(&client::client(), &item, event.advanced, name);
         // The texts carry their own colours.
         event.lines.extend(lines.into_iter().map(|line| (line, u32::MAX)));
+    }
+
+    /// The game breaks a tooltip's lines at 170 pixels, which cuts off the last nutrient of a food that
+    /// has all five. The tooltip gets as wide as that line is.
+    fn render_tooltip_gather_components(&self, host: &dyn ClientHost, event: &mut RenderTooltipGatherComponentsEvent<'_>) -> Flow {
+        const USUAL: i32 = 170;
+        if settings::TOOLTIP.on() {
+            let item = event.stack.item().id(host);
+            let lines = client::food_lines(&client::client(), &item, false, |_| mod_api::Text::literal(""));
+            let wide = lines.first().and_then(|line| host.text_width(line).ok()).unwrap_or(0);
+            if wide > USUAL {
+                event.max_width = event.max_width.max(wide);
+            }
+        }
+        Flow::Continue
     }
 
     fn gather_effect_screen_tooltips(&self, host: &dyn ClientHost, event: &mut GatherEffectScreenTooltipsEvent<'_>) {
