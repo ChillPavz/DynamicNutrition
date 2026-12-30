@@ -28,5 +28,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ------------------------------------------------------------------------------
 
-All other files in this mod are Copyright (c) 2026 chillpavz. All rights
+All other files in this mod are Copyright (c) 2026 ChillPavz. All rights
 reserved, as stated in LICENSE.
